@@ -1,0 +1,2293 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SPEC | Система Учета</title>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const { jsPDF } = window.jspdf;
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Lato:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+--color-primary: #b38b5d;
+--color-primary-hover: #9c774d;
+--color-primary-active: #7e5f3e;
+--color-primary-light: #c9a97a;
+--color-bg-primary: #faf7f2;
+--color-bg-secondary: #ffffff;
+--color-bg-card: #fffbf5;
+--color-bg-accent: #f5efe6;
+--color-text-primary: #5d4a36;
+--color-text-secondary: #8b7a67;
+--color-text-muted: #a89885;
+--color-border: #e8ddcf;
+--color-border-light: #f0e8dc;
+--color-success: #7fa57f;
+--color-success-bg: #e8f0e8;
+--color-warning: #c49a6c;
+--color-warning-bg: #f9eee2;
+--color-error: #c97c7c;
+--color-error-bg: #f9e8e8;
+--color-iul: #ff6600;
+--color-iul-bg: #fff0e6;
+--color-iul-hover: #e55a00;
+--gradient-primary: linear-gradient(135deg, #b38b5d 0%, #c9a97a 50%, #b38b5d 100%);
+--gradient-iul: linear-gradient(135deg, #ff6600, #ff3300);
+--shadow-sm: 0 2px 4px rgba(93, 74, 54, 0.04);
+--shadow-md: 0 4px 12px rgba(93, 74, 54, 0.08);
+--shadow-lg: 0 8px 24px rgba(93, 74, 54, 0.12);
+--shadow-xl: 0 12px 40px rgba(93, 74, 54, 0.16);
+--shadow-button: 0 4px 14px rgba(179, 139, 93, 0.3);
+--radius-sm: 6px;
+--radius-md: 10px;
+--radius-lg: 14px;
+--radius-xl: 20px;
+--radius-full: 50px;
+--space-4: 4px;
+--space-6: 6px;
+--space-8: 8px;
+--space-10: 10px;
+--space-12: 12px;
+--space-16: 16px;
+--space-20: 20px;
+--space-24: 24px;
+--space-28: 28px;
+--space-32: 32px;
+--space-48: 48px;
+--transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+--transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+--transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes buttonPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+@keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes logoFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-5px) rotate(1deg); } }
+@keyframes birdFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-8px) rotate(2deg); } 75% { transform: translateY(-4px) rotate(-1deg); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideIn { from { transform: translateY(-15px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes cardHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes glowPulse { 0%, 100% { box-shadow: 0 0 20px rgba(179, 139, 93, 0.3); } 50% { box-shadow: 0 0 40px rgba(179, 139, 93, 0.6); } }
+@keyframes iulGlow { 0%, 100% { box-shadow: 0 0 20px rgba(255, 102, 0, 0.3); } 50% { box-shadow: 0 0 40px rgba(255, 102, 0, 0.6); } }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+body {
+font-family: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+background-color: var(--color-bg-primary);
+background-image: radial-gradient(ellipse at 20% 20%, rgba(179, 139, 93, 0.03) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(179, 139, 93, 0.02) 0%, transparent 50%);
+color: var(--color-text-primary);
+line-height: 1.6;
+overflow-x: hidden;
+font-size: 14px;
+min-height: 100vh;
+}
+*::selection { background: var(--color-primary); color: white; }
+*:focus { outline: none; }
+input:focus, select:focus, textarea:focus, button:focus { outline: 2px solid var(--color-primary); outline-offset: 2px; box-shadow: 0 0 0 4px rgba(179, 139, 93, 0.15); }
+
+/* === LANDING PAGE === */
+.landing-page {
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background: linear-gradient(135deg, #faf7f2 0%, #f5efe6 50%, #faf7f2 100%);
+z-index: 2000;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+transition: opacity var(--transition-slow), transform var(--transition-slow);
+}
+.landing-page.hidden { opacity: 0; transform: scale(1.1); pointer-events: none; }
+.landing-logo-container { text-align: center; margin-bottom: var(--space-48); animation: slideIn 0.8s ease-out; }
+.landing-bird-logo {
+width: 180px; height: 180px; object-fit: contain;
+border-radius: var(--radius-xl);
+filter: drop-shadow(0 8px 24px rgba(179, 139, 93, 0.3));
+transition: all var(--transition-slow);
+animation: birdFloat 4s ease-in-out infinite;
+margin-bottom: var(--space-20);
+}
+.landing-bird-logo:hover { transform: scale(1.1) rotate(5deg); filter: drop-shadow(0 12px 32px rgba(179, 139, 93, 0.5)); }
+.landing-title { font-family: "Playfair Display", serif; font-size: 48px; font-weight: 700; color: var(--color-primary); letter-spacing: 4px; margin-bottom: var(--space-8); text-shadow: 2px 2px 4px rgba(179, 139, 93, 0.2); }
+.landing-subtitle { font-family: "Lato", sans-serif; font-size: 14px; color: var(--color-text-muted); letter-spacing: 4px; text-transform: uppercase; font-weight: 500; }
+.landing-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-32); max-width: 900px; width: 90%; padding: var(--space-20); }
+.landing-card {
+background: var(--color-bg-secondary); border-radius: var(--radius-xl); padding: var(--space-32);
+text-align: center; cursor: pointer; transition: all var(--transition-base);
+border: 2px solid var(--color-border); position: relative; overflow: hidden;
+animation: slideIn 0.6s ease-out backwards;
+}
+.landing-card:nth-child(1) { animation-delay: 0.2s; }
+.landing-card:nth-child(2) { animation-delay: 0.4s; }
+.landing-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; transition: all var(--transition-base); }
+.landing-card.office::before { background: var(--gradient-primary); }
+.landing-card.iul::before { background: var(--gradient-iul); }
+.landing-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-xl); }
+.landing-card.office:hover { border-color: var(--color-primary); animation: cardHover 2s ease-in-out infinite, glowPulse 3s ease-in-out infinite; }
+.landing-card.iul:hover { border-color: var(--color-iul); animation: cardHover 2s ease-in-out infinite, iulGlow 3s ease-in-out infinite; }
+.landing-card-icon { font-size: 64px; margin-bottom: var(--space-20); display: block; transition: all var(--transition-base); }
+.landing-card:hover .landing-card-icon { transform: scale(1.2) rotate(5deg); }
+.landing-card-title { font-family: "Playfair Display", serif; font-size: 24px; font-weight: 700; margin-bottom: var(--space-12); color: var(--color-text-primary); }
+.landing-card.office .landing-card-title { color: var(--color-primary); }
+.landing-card.iul .landing-card-title { color: var(--color-iul); }
+.landing-card-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.8; }
+.landing-card-btn {
+margin-top: var(--space-20); padding: var(--space-12) var(--space-24);
+border-radius: var(--radius-full); border: none; font-size: 13px;
+font-weight: 600; cursor: pointer; transition: all var(--transition-base);
+text-transform: uppercase; letter-spacing: 1px;
+}
+.landing-card.office .landing-card-btn { background: var(--gradient-primary); color: white; box-shadow: var(--shadow-button); }
+.landing-card.iul .landing-card-btn { background: var(--gradient-iul); color: white; box-shadow: 0 4px 15px rgba(255, 102, 0, 0.4); }
+.landing-card-btn:hover { transform: translateY(-2px) scale(1.05); }
+
+/* === MAIN APP === */
+.main-app { display: none; }
+.main-app.active { display: block; animation: fadeIn 0.5s ease-out; }
+.container { max-width: 1500px; margin: 0 auto; padding: var(--space-20); position: relative; z-index: 1; }
+header {
+background: var(--color-bg-secondary); border-bottom: 1px solid var(--color-border);
+padding: var(--space-20) var(--space-24); margin-bottom: var(--space-24);
+border-radius: var(--radius-xl); box-shadow: var(--shadow-md);
+position: relative; overflow: hidden; transition: all var(--transition-base);
+}
+header::before {
+content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+background: var(--gradient-primary); background-size: 200% 200%;
+animation: gradientShift 4s ease infinite;
+}
+header:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+.header-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-16); position: relative; z-index: 1; }
+.logo-container { display: flex; align-items: center; gap: var(--space-20); }
+.logo-container img { height: 60px; width: auto; border-radius: var(--radius-md); filter: drop-shadow(0 4px 12px rgba(179, 139, 93, 0.2)); transition: all var(--transition-slow); animation: logoFloat 5s ease-in-out infinite; }
+.logo-container img:hover { transform: scale(1.05); filter: drop-shadow(0 8px 20px rgba(179, 139, 93, 0.4)); }
+.app-title { font-family: "Playfair Display", serif; font-size: 28px; font-weight: 700; color: var(--color-primary); letter-spacing: 3px; }
+.app-subtitle { font-family: "Lato", sans-serif; font-size: 10px; color: var(--color-text-muted); letter-spacing: 3px; text-transform: uppercase; margin-top: 4px; font-weight: 500; }
+.main-nav { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.nav-tab {
+padding: var(--space-10) var(--space-20); background: transparent;
+border: 2px solid var(--color-border); border-radius: var(--radius-full);
+cursor: pointer; font-family: "Lato", sans-serif; font-size: 13px;
+font-weight: 600; color: var(--color-text-secondary);
+transition: all var(--transition-base); position: relative; overflow: hidden;
+text-transform: uppercase; letter-spacing: 1px;
+}
+.nav-tab::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--gradient-primary); opacity: 0; transition: all var(--transition-base); z-index: -1; }
+.nav-tab:hover { background: var(--color-bg-accent); border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.nav-tab.active { background: var(--gradient-primary); border-color: transparent; color: white; box-shadow: var(--shadow-button); animation: buttonPulse 2s infinite; }
+.section {
+background: var(--color-bg-card); border-radius: var(--radius-xl);
+padding: var(--space-24); margin-bottom: var(--space-20);
+border: 1px solid var(--color-border-light); box-shadow: var(--shadow-sm);
+transition: all var(--transition-base); position: relative; overflow: hidden;
+}
+.section::before {
+content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+background: linear-gradient(90deg, transparent, var(--color-primary-light), transparent);
+opacity: 0; transition: opacity var(--transition-base);
+}
+.section:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--color-border); }
+.section:hover::before { opacity: 1; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-20); flex-wrap: wrap; gap: var(--space-12); }
+.section h2 { font-family: "Playfair Display", serif; font-size: 20px; margin: 0; display: flex; align-items: center; gap: var(--space-12); font-weight: 600; color: var(--color-text-primary); letter-spacing: 1px; }
+.form-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-16); margin-bottom: var(--space-16); }
+.input-wrapper { display: flex; flex-direction: column; }
+label { font-size: 11px; font-weight: 600; margin-bottom: var(--space-6); color: var(--color-primary); text-transform: uppercase; letter-spacing: 1.5px; font-family: "Lato", sans-serif; }
+input, select, textarea {
+padding: var(--space-12) var(--space-16); border: 2px solid var(--color-border);
+border-radius: var(--radius-md); font-size: 14px; font-family: "Lato", sans-serif;
+color: var(--color-text-primary); background: white; transition: all var(--transition-base);
+}
+input::placeholder, textarea::placeholder { color: var(--color-text-muted); }
+input:hover, select:hover, textarea:hover { border-color: var(--color-primary-light); background: var(--color-bg-accent); }
+input:focus, select:focus, textarea:focus { border-color: var(--color-primary); background: white; box-shadow: 0 0 0 4px rgba(179, 139, 93, 0.15); transform: translateY(-1px); }
+.button-group { display: flex; gap: var(--space-12); margin-top: var(--space-16); flex-wrap: wrap; }
+button {
+padding: var(--space-12) var(--space-20); border: none; border-radius: var(--radius-md);
+font-size: 13px; font-weight: 600; cursor: pointer; transition: all var(--transition-base);
+font-family: "Lato", sans-serif; text-transform: uppercase; letter-spacing: 1px;
+position: relative; overflow: hidden;
+}
+.btn-primary { background: var(--gradient-primary); background-size: 200% 200%; color: white; box-shadow: var(--shadow-button); animation: gradientShift 3s ease infinite; }
+.btn-primary:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 8px 25px rgba(179, 139, 93, 0.5); }
+.btn-secondary { background: transparent; color: var(--color-primary); border: 2px solid var(--color-border); transition: all var(--transition-base); }
+.btn-secondary:hover { background: var(--color-bg-accent); border-color: var(--color-primary); color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.btn-danger { background: linear-gradient(135deg, #c97c7c 0%, #d89191 50%, #c97c7c 100%); background-size: 200% 200%; color: white; box-shadow: 0 4px 14px rgba(201, 124, 124, 0.3); animation: gradientShift 3s ease infinite; }
+.btn-danger:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 8px 25px rgba(201, 124, 124, 0.5); }
+.btn-add-unified, .btn-export-unified, .btn-delete-unified {
+padding: var(--space-10) var(--space-16); border-radius: var(--radius-md);
+border: 2px solid var(--color-border); background: white; cursor: pointer;
+font-size: 20px; min-width: 48px; display: inline-flex; align-items: center;
+justify-content: center; transition: all var(--transition-base); box-shadow: var(--shadow-sm);
+}
+.btn-add-unified:hover { background: var(--color-success-bg); border-color: var(--color-success); transform: translateY(-2px) scale(1.05); }
+.btn-export-unified:hover { background: var(--color-warning-bg); border-color: var(--color-warning); transform: translateY(-2px) scale(1.05); }
+.btn-delete-unified:hover { background: var(--color-error-bg); border-color: var(--color-error); transform: translateY(-2px) scale(1.05); }
+.table-wrapper { max-height: 500px; overflow: auto; border: 2px solid var(--color-border); border-radius: var(--radius-lg); background: white; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: var(--space-12) var(--space-16); border: 1px solid var(--color-border-light); text-align: left; word-break: break-word; }
+th { background: var(--color-bg-accent); font-weight: 600; color: var(--color-primary); white-space: nowrap; cursor: pointer; user-select: none; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; }
+th:hover { background: var(--color-bg-primary); }
+tr:hover { background: var(--color-bg-accent); }
+.status-badge { display: inline-block; padding: var(--space-4) var(--space-10); border-radius: var(--radius-full); font-size: 10px; font-weight: 700; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
+.status-ok { background: var(--color-success-bg); color: var(--color-success); border: 2px solid rgba(127, 165, 127, 0.3); }
+.status-low { background: var(--color-warning-bg); color: var(--color-warning); border: 2px solid rgba(196, 154, 108, 0.3); }
+.status-critical { background: var(--color-error-bg); color: var(--color-error); border: 2px solid rgba(201, 124, 124, 0.3); }
+.empty-state { text-align: center; padding: var(--space-48) var(--space-24); color: var(--color-text-secondary); background: var(--color-bg-card); border-radius: var(--radius-lg); border: 2px dashed var(--color-border); }
+.modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(93, 74, 54, 0.5); z-index: 1000; align-items: center; justify-content: center; opacity: 0; transition: opacity var(--transition-slow); backdrop-filter: blur(8px); }
+.modal.active { display: flex; opacity: 1; }
+.modal-content {
+background: var(--color-bg-secondary); border-radius: var(--radius-xl);
+padding: var(--space-28); max-width: 750px; width: 90%; max-height: 90vh;
+overflow-y: auto; box-shadow: var(--shadow-xl);
+transform: scale(0.95) translateY(-10px); transition: all var(--transition-slow);
+border: 2px solid var(--color-border); position: relative;
+}
+.modal-content::before {
+content: ""; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+background: var(--gradient-primary); border-radius: var(--radius-xl);
+z-index: -1; opacity: 0.2; filter: blur(15px);
+}
+.modal.active .modal-content { transform: scale(1) translateY(0); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-24); padding-bottom: var(--space-16); border-bottom: 2px solid var(--color-border-light); }
+.modal-header h3 { margin: 0; font-family: "Playfair Display", serif; font-size: 18px; font-weight: 600; color: var(--color-primary); letter-spacing: 1px; }
+.close-btn { background: none; border: 2px solid var(--color-border); font-size: 24px; cursor: pointer; color: var(--color-text-secondary); padding: var(--space-4); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); transition: all var(--transition-base); }
+.close-btn:hover { background: var(--color-error-bg); color: var(--color-error); border-color: var(--color-error); transform: rotate(90deg); }
+.modal-backdrop { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(93, 74, 54, 0.5); z-index: 999; backdrop-filter: blur(8px); }
+.modal-backdrop.active { display: block; }
+body.modal-open { overflow: hidden; }
+.search-box { display: inline-block; }
+.search-box input { width: 280px; padding: var(--space-10) var(--space-16); border-radius: var(--radius-full); border: 2px solid var(--color-border); font-size: 13px; background: white; color: var(--color-text-primary); transition: all var(--transition-base); }
+.search-box input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 4px rgba(179, 139, 93, 0.15); width: 320px; }
+.header-actions { display: flex; gap: var(--space-12); align-items: center; flex-wrap: wrap; }
+.title-with-search { display: flex; align-items: center; gap: var(--space-20); flex-wrap: wrap; }
+.tab-content { display: none; animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.tab-content.active { display: block; }
+.history-tabs { display: flex; gap: var(--space-4); margin-bottom: var(--space-16); border-bottom: 2px solid var(--color-border-light); }
+.history-tab { padding: var(--space-10) var(--space-20); background: none; border: none; cursor: pointer; color: var(--color-text-secondary); font-size: 13px; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all var(--transition-base); font-weight: 600; text-transform: uppercase; }
+.history-tab:hover { color: var(--color-primary); }
+.history-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+.history-content { display: none; animation: fadeIn 0.3s ease; }
+.history-content.active { display: block; }
+.history-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-16); margin-bottom: var(--space-24); }
+.summary-card { background: var(--color-bg-card); padding: var(--space-20); border-radius: var(--radius-lg); border: 2px solid var(--color-border-light); position: relative; overflow: hidden; }
+.summary-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary); }
+.summary-card h3 { font-size: 11px; margin-bottom: var(--space-8); color: var(--color-text-muted); font-weight: 600; text-transform: uppercase; }
+.summary-value { font-size: 28px; font-weight: 700; color: var(--color-primary); font-family: "Playfair Display", serif; }
+.month-selector { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-16); flex-wrap: wrap; }
+.month-selector select { min-width: 150px; padding: var(--space-8) var(--space-14); border-radius: var(--radius-full); border: 2px solid var(--color-border); font-size: 13px; background: white; color: var(--color-text-primary); }
+.backup-controls { display: flex; gap: var(--space-12); margin-top: var(--space-16); padding-top: var(--space-16); border-top: 2px solid var(--color-border-light); flex-wrap: wrap; }
+.action-buttons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.btn-action-row1, .btn-action-row2 { padding: 6px 10px; border: 2px solid var(--color-border); background: white; border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; color: var(--color-text-secondary); transition: all var(--transition-base); font-weight: 600; }
+.btn-action-row1:hover, .btn-action-row2:hover { background: var(--color-bg-accent); border-color: var(--color-primary); color: var(--color-primary); transform: scale(1.05); }
+.btn-action-row2.btn-icon-sm-danger { color: var(--color-error); border-color: rgba(201, 124, 124, 0.3); }
+.btn-action-row2.btn-icon-sm-danger:hover { background: var(--color-error-bg); border-color: var(--color-error); }
+.article-cell { display: flex; align-items: center; gap: 8px; }
+.article-link-btn { background: transparent; border: none; cursor: pointer; font-size: 16px; padding: 4px; transition: all var(--transition-base); }
+.article-link-btn:hover { transform: scale(1.2); }
+.category-row { cursor: pointer; transition: all var(--transition-base); }
+.category-row:hover { background: var(--color-bg-accent); }
+.products-row td { padding: 0; background: var(--color-bg-accent); }
+.products-container { padding: var(--space-16); }
+.product-item { display: flex; justify-content: space-between; align-items: center; padding: var(--space-10) 0; border-bottom: 1px solid var(--color-border-light); }
+.product-item:last-child { border-bottom: none; }
+.product-item:hover { padding-left: 10px; background: rgba(179, 139, 93, 0.05); }
+.product-info { flex: 1; }
+.product-name { font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+.product-article { font-size: 11px; color: var(--color-text-muted); }
+.product-link { font-size: 10px; color: var(--color-primary); text-decoration: none; margin-top: 4px; display: inline-block; }
+.product-link:hover { text-decoration: underline; }
+.product-actions { display: flex; gap: var(--space-8); }
+.select-product-btn { padding: var(--space-4) var(--space-10); font-size: 10px; background: var(--gradient-primary); color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+.select-product-btn:hover { transform: scale(1.05); }
+.btn-small { padding: var(--space-6) var(--space-12); font-size: 11px; border-radius: var(--radius-sm); }
+.btn-tiny { padding: var(--space-4) var(--space-8); font-size: 10px; border-radius: var(--radius-sm); }
+.btn-rounded { border-radius: var(--radius-full) !important; padding: var(--space-10) var(--space-24); }
+.category-items-list { margin-top: var(--space-6); border: 2px solid var(--color-border); border-radius: var(--radius-md); max-height: 140px; overflow-y: auto; background: white; }
+.category-item { padding: var(--space-8) var(--space-12); border-bottom: 1px solid var(--color-border-light); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.category-item:last-child { border-bottom: none; }
+.category-item:hover { background: var(--color-bg-accent); padding-left: 16px; }
+.category-item-name { font-weight: 600; font-size: 12px; }
+.category-item-article { font-size: 10px; color: var(--color-text-muted); }
+.category-item-use { padding: 4px 10px; font-size: 10px; background: var(--gradient-primary); color: white; border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; }
+.category-item-use:hover { transform: scale(1.05); }
+.input-with-button { display: flex; gap: var(--space-8); }
+.input-with-button input { flex: 1; }
+.check-article-btn { padding: var(--space-10); background: var(--gradient-primary); color: white; border: none; border-radius: var(--radius-md); cursor: pointer; display: flex; align-items: center; justify-content: center; min-width: 44px; transition: all var(--transition-base); font-size: 16px; box-shadow: var(--shadow-button); }
+.check-article-btn:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(179, 139, 93, 0.5); }
+.price-cell { font-weight: 600; color: var(--color-text-primary); white-space: nowrap; text-align: right !important; }
+.total-cell { font-weight: 700; color: var(--color-primary); text-align: right !important; font-family: "Playfair Display", serif; }
+.purchase-amount { color: var(--color-success) !important; font-weight: 700; }
+.backup-table-wrapper { margin-top: var(--space-20); border: 2px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; background: white; }
+.backup-table { width: 100%; border-collapse: collapse; }
+.backup-table th { background: var(--color-bg-accent); padding: var(--space-12); text-align: left; font-size: 11px; text-transform: uppercase; color: var(--color-primary); border-bottom: 2px solid var(--color-primary); }
+.backup-table td { padding: var(--space-12); border-bottom: 1px solid var(--color-border-light); font-size: 13px; }
+.backup-table tr:hover { background: var(--color-bg-accent); }
+.btn-restore-small { padding: var(--space-6) var(--space-12); font-size: 11px; background: var(--color-bg-accent); color: var(--color-primary); border: 1px solid var(--color-primary); border-radius: var(--radius-sm); cursor: pointer; }
+.btn-restore-small:hover { background: var(--color-primary); color: white; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg-accent); }
+::-webkit-scrollbar-thumb { background: var(--gradient-primary); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-primary-hover); }
+@media (max-width: 768px) {
+.container { padding: var(--space-12); }
+.section { padding: var(--space-16); }
+.header-content { flex-direction: column; align-items: stretch; }
+.logo-container { flex-direction: column; text-align: center; }
+.main-nav { justify-content: center; }
+.app-title { font-size: 26px; }
+.form-group { grid-template-columns: 1fr; }
+.search-box input { width: 100%; }
+.search-box input:focus { width: 100%; }
+.history-summary { grid-template-columns: 1fr; }
+.landing-cards { grid-template-columns: 1fr; }
+.landing-title { font-size: 36px; }
+}
+
+/* === IUL MODULE STYLES === */
+#iulTab .section { border-color: rgba(255, 102, 0, 0.3); }
+#iulTab .section::before { background: linear-gradient(90deg, transparent, var(--color-iul), transparent); }
+.iul-upload-area {
+padding: 48px 32px; text-align: center;
+border: 2px dashed var(--color-border); border-radius: var(--radius-lg);
+margin: var(--space-20) 0; transition: all 0.5s ease;
+background-color: var(--color-bg-accent);
+}
+.iul-upload-area.active { border-color: var(--color-iul); background-color: var(--color-iul-bg); transform: scale(1.02); }
+.iul-upload-area h2 { font-size: 24px; font-weight: 600; margin-bottom: 16px; color: var(--color-iul); }
+.iul-upload-area p { color: var(--color-text-secondary); margin-bottom: 24px; }
+.iul-file-list { margin-top: var(--space-20); }
+.iul-file-list h4 { color: var(--color-iul); margin-bottom: var(--space-10); }
+.iul-file-table { width: 100%; border-collapse: collapse; }
+.iul-file-table th, .iul-file-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--color-border); }
+.iul-file-table th { background: var(--color-bg-accent); color: var(--color-primary); font-size: 11px; text-transform: uppercase; }
+.iul-file-table tr:hover { background: var(--color-iul-bg); }
+.iul-info-box { padding: var(--space-20); margin-top: var(--space-20); border-top: 1px solid var(--color-border); background: var(--color-bg-card); display: none; }
+.iul-info-box.active { display: block; }
+.iul-info-row { display: flex; justify-content: space-between; margin: 6px 0; font-size: 13px; padding: 8px 0; }
+.iul-info-label { flex: 0 0 140px; font-weight: 600; color: var(--color-primary); }
+.iul-info-value { flex: 1; text-align: right; color: var(--color-text-primary); }
+.iul-results { padding: var(--space-20); margin-top: var(--space-20); border-top: 1px solid var(--color-border); background: var(--color-bg-card); display: none; }
+.iul-results.active { display: block; }
+.iul-progress-container { margin-top: var(--space-16); padding: var(--space-12); background: var(--color-bg-accent); border-radius: var(--radius-md); border: 1px solid var(--color-iul); }
+.iul-progress-container p { color: var(--color-iul); font-size: 13px; margin-bottom: 8px; }
+.iul-progress-bar { width: 100%; height: 12px; border-radius: 6px; overflow: hidden; background: var(--color-border); border: none; }
+.iul-progress-bar::-webkit-progress-bar { background: var(--color-border); border-radius: 6px; }
+.iul-progress-bar::-webkit-progress-value { background: var(--gradient-iul); border-radius: 6px; }
+.iul-preview-block { border: 1px solid var(--color-border); border-radius: var(--radius-md); margin-bottom: var(--space-20); background-color: var(--color-bg-card); }
+.iul-preview-header { padding: var(--space-12); background-color: var(--color-bg-accent); cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.iul-preview-header:hover { background-color: var(--color-iul-bg); }
+.iul-preview-content { padding: var(--space-16); }
+.iul-canvas { max-width: 100%; height: auto; border-radius: var(--radius-sm); box-shadow: var(--shadow-md); background: white; margin: var(--space-10) 0; }
+.iul-controls-row { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: var(--space-16) 0; align-items: center; }
+.iul-quality-selector { display: flex; align-items: center; gap: var(--space-8); background: var(--color-bg-accent); padding: var(--space-8) var(--space-12); border-radius: var(--radius-md); border: 1px solid var(--color-iul); }
+.iul-quality-selector label { color: var(--color-iul); font-weight: 600; font-size: 12px; white-space: nowrap; margin: 0; }
+.iul-quality-select { background: white; color: var(--color-text-primary); border: 1px solid var(--color-iul); border-radius: var(--radius-sm); padding: var(--space-8) var(--space-10); font-size: 13px; }
+.iul-process-btn {
+width: 50px; height: 50px; padding: 0; display: flex; align-items: center;
+justify-content: center; border-radius: 50%; background: var(--gradient-iul);
+box-shadow: 0 4px 15px rgba(255, 102, 0, 0.4); cursor: pointer;
+transition: all 0.3s ease;
+}
+.iul-process-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(255, 102, 0, 0.6); }
+.iul-process-btn:disabled { background: var(--color-border); cursor: not-allowed; }
+.iul-process-icon { transition: transform 0.3s ease; }
+.iul-process-btn.processing .iul-process-icon { animation: spin 1s linear infinite; }
+.iul-date-control { display: flex; gap: var(--space-8); align-items: center; margin: var(--space-12) 0; }
+.iul-date-control label { color: var(--color-iul); font-weight: 500; margin: 0; }
+.iul-date-input { padding: var(--space-8) var(--space-12); border: 1px solid var(--color-iul); border-radius: var(--radius-sm); background: white; color: var(--color-text-primary); }
+.iul-reset-date-btn { width: 26px; height: 26px; border-radius: 50%; background: var(--color-bg-accent); color: var(--color-iul); border: 1px solid var(--color-iul); cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+.iul-reset-date-btn:hover { background: var(--color-iul); color: white; }
+.iul-signature-list-btn {
+position: absolute; top: var(--space-12); right: var(--space-12);
+width: 44px; height: 44px; border-radius: 50%;
+background: linear-gradient(135deg, #333, #1f1e1e);
+border: 1px solid var(--color-border); color: var(--color-iul);
+font-size: 16px; cursor: pointer; box-shadow: var(--shadow-md);
+display: flex; align-items: center; justify-content: center;
+transition: all 0.25s ease;
+}
+.iul-signature-list-btn:hover { transform: scale(1.1); box-shadow: 0 4px 10px rgba(255, 102, 0, 0.3); }
+.back-to-landing { position: fixed; bottom: var(--space-20); right: var(--space-20); z-index: 999; }
+.back-to-landing button { background: var(--gradient-primary); color: white; border: none; padding: var(--space-12) var(--space-20); border-radius: var(--radius-full); cursor: pointer; font-weight: 600; box-shadow: var(--shadow-lg); transition: all var(--transition-base); }
+.back-to-landing button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(179, 139, 93, 0.5); }
+
+/* === SIGNATURE MODAL STYLES === */
+.signature-modal-content { max-width: 650px; }
+.signatures-list-container { max-height: 50vh; overflow-y: auto; padding: var(--space-10) 0; }
+.signature-list-item { display: flex; align-items: center; padding: var(--space-12); margin-bottom: var(--space-10); background: var(--color-bg-card); border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+.signature-list-item input[type="checkbox"] { margin-right: var(--space-12); transform: scale(1.3); accent-color: var(--color-iul); }
+.signature-list-item img { width: 80px; height: 35px; object-fit: contain; background: var(--color-bg-accent); border-radius: var(--radius-sm); margin-right: var(--space-16); border: 1px solid var(--color-border); }
+.signature-list-item .surname { font-size: 14px; color: var(--color-primary); font-weight: 600; flex-grow: 1; }
+.delete-signature-btn { background: var(--color-error-bg); color: var(--color-error); border: none; width: 26px; height: 26px; border-radius: 50%; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.delete-signature-btn:hover { background: var(--color-error); color: white; transform: scale(1.1); }
+.signature-preview-img { max-width: 100%; max-height: 150px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); margin-top: var(--space-8); }
+</style>
+</head>
+<body>
+
+<!-- === LANDING PAGE === -->
+<div class="landing-page" id="landingPage">
+<div class="landing-logo-container">
+<img src="https://image.qwenlm.ai/public_source/5d16e9c9-b118-4035-9b04-71911e052ad5/16ae18e2f-9bf2-432b-9ed8-fd0e1e7de20c.png" alt="SPEC Bird Logo" class="landing-bird-logo" />
+<h1 class="landing-title">SPEC</h1>
+<p class="landing-subtitle">System for Paper & Equipment Control</p>
+</div>
+<div class="landing-cards">
+<div class="landing-card office" onclick="selectModule('office')">
+<span class="landing-card-icon">📦</span>
+<h2 class="landing-card-title">Канцелярия</h2>
+<p class="landing-card-desc">Учет товаров, инвентарь, заказы, категории и история операций</p>
+<button class="landing-card-btn">Открыть</button>
+</div>
+<div class="landing-card iul" onclick="selectModule('iul')">
+<span class="landing-card-icon">📄</span>
+<h2 class="landing-card-title">Обработка ИУЛ</h2>
+<p class="landing-card-desc">Автоматическая обработка документов, проставление подписей и дат</p>
+<button class="landing-card-btn">Открыть</button>
+</div>
+</div>
+</div>
+
+<!-- === MAIN APP === -->
+<div class="main-app" id="mainApp">
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<header>
+<div class="header-content">
+<div class="logo-container">
+<img src="https://image.qwenlm.ai/public_source/5d16e9c9-b118-4035-9b04-71911e052ad5/16ae18e2f-9bf2-432b-9ed8-fd0e1e7de20c.png" alt="SPEC Logo" />
+<div>
+<span class="app-title">SPEC</span>
+<div class="app-subtitle">System for Paper & Equipment Control</div>
+</div>
+</div>
+<nav class="main-nav" id="mainNav">
+<button class="nav-tab active" onclick="switchTab('inventory')" data-tab="inventory">📦 Инвентарь</button>
+<button class="nav-tab" onclick="switchTab('categories')" data-tab="categories">📁 Категории</button>
+<button class="nav-tab" onclick="switchTab('orders')" data-tab="orders">📋 Заказы</button>
+<button class="nav-tab" onclick="switchTab('history')" data-tab="history">📈 История</button>
+<button class="nav-tab" onclick="switchTab('backup')" data-tab="backup">💾 Резервное копирование</button>
+</nav>
+</div>
+</header>
+
+<div class="container">
+<!-- OFFICE MODULE TABS -->
+<div id="inventory" class="tab-content active">
+<div class="section">
+<div class="section-header">
+<div class="title-with-search">
+<h2>📦 Текущий инвентарь</h2>
+<div class="search-box"><input type="text" id="searchInventory" placeholder="Поиск по названию или артикулу..." oninput="filterInventory()" /></div>
+</div>
+<div class="header-actions">
+<button class="btn-add-unified" onclick="openAddItemModal(event)" title="Добавить товар">➕</button>
+<button class="btn-export-unified" onclick="exportInventoryToExcel()" title="Экспорт инвентаря">📥</button>
+<button class="btn-delete-unified" onclick="deleteMultipleItems()" title="Массовое удаление">🗑️</button>
+</div>
+</div>
+<div id="inventoryList"></div>
+</div>
+</div>
+
+<div id="categories" class="tab-content">
+<div class="section">
+<div class="section-header">
+<h2>Управление категориями и товарами</h2>
+<button class="btn-add-unified" onclick="openAddCategoryModal(event)" title="Добавить категорию">➕</button>
+</div>
+<div class="search-box" style="margin-bottom: 16px"><input type="text" id="searchCategories" placeholder="Поиск категорий..." oninput="filterCategories()" /></div>
+<div id="categoriesList"></div>
+</div>
+</div>
+
+<div id="orders" class="tab-content">
+<div class="section">
+<div class="section-header">
+<h2>Заказы</h2>
+<button class="btn-add-unified" onclick="openCreateOrderModal(event)" title="Создать новый заказ">➕</button>
+</div>
+<div id="activeOrdersList"></div>
+</div>
+</div>
+
+<div id="history" class="tab-content">
+<div class="section">
+<div class="section-header">
+<h2>История операций</h2>
+<div class="button-group">
+<button class="btn-primary btn-rounded" onclick="createHistoryBackup()">💾 Резервная копия истории</button>
+<button class="btn-secondary btn-rounded" onclick="clearHistory()">🗑️ Очистить историю</button>
+</div>
+</div>
+<div class="history-summary">
+<div class="summary-card"><h3>Всего операций</h3><div class="summary-value" id="totalOperations">0</div></div>
+<div class="summary-card"><h3>Покупок за месяц</h3><div class="summary-value" id="purchasesThisMonth">0</div></div>
+<div class="summary-card"><h3>Расходов за месяц</h3><div class="summary-value" id="consumptionThisMonth">0</div></div>
+<div class="summary-card"><h3>Стоимость покупок за месяц</h3><div class="summary-value" id="purchaseCostThisMonth">₽0</div></div>
+</div>
+<div class="month-selector">
+<label for="historyMonth">Месяц:</label>
+<select id="historyMonth" onchange="renderMonthlyHistory()"><option value="all">Все месяцы</option></select>
+<label for="historyYear">Год:</label>
+<select id="historyYear" onchange="renderMonthlyHistory()"><option value="all">Все годы</option></select>
+</div>
+<div class="history-tabs">
+<button class="history-tab active" onclick="switchHistoryTab('purchases', event)">📥 Покупки</button>
+<button class="history-tab" onclick="switchHistoryTab('consumption', event)">📤 Расход</button>
+<button class="history-tab" onclick="switchHistoryTab('all', event)">📋 Все операции</button>
+</div>
+<div id="purchasesHistory" class="history-content active">
+<div class="table-wrapper">
+<table><thead><tr><th onclick="sortMonthlyHistory('date')">Дата</th><th onclick="sortMonthlyHistory('item')">Товар</th><th onclick="sortMonthlyHistory('quantity')">Количество</th><th onclick="sortMonthlyHistory('price')">Цена за ед. (₽)</th><th onclick="sortMonthlyHistory('total')">Сумма (₽)</th><th>Категория</th></tr></thead><tbody id="purchasesList"></tbody><tfoot id="purchasesTotal"></tfoot></table>
+</div>
+</div>
+<div id="consumptionHistory" class="history-content">
+<div class="table-wrapper">
+<table><thead><tr><th onclick="sortMonthlyHistory('date')">Дата</th><th onclick="sortMonthlyHistory('item')">Товар</th><th onclick="sortMonthlyHistory('quantity')">Количество</th><th onclick="sortMonthlyHistory('price')">Цена за ед. (₽)</th><th onclick="sortMonthlyHistory('total')">Сумма (₽)</th><th>Категория</th></tr></thead><tbody id="consumptionList"></tbody><tfoot id="consumptionTotal"></tfoot></table>
+</div>
+</div>
+<div id="allHistory" class="history-content">
+<div class="table-wrapper">
+<table><thead><tr><th onclick="sortHistory('date')">Дата</th><th onclick="sortHistory('item')">Товар</th><th onclick="sortHistory('operation')">Операция</th><th onclick="sortHistory('quantity')">Количество</th><th onclick="sortHistory('price')">Цена (₽)</th><th>Категория</th></tr></thead><tbody id="historyList"></tbody></table>
+</div>
+</div>
+</div>
+</div>
+
+<div id="backup" class="tab-content">
+<div class="section">
+<h2 style="margin-bottom: var(--space-20); font-family: 'Playfair Display', serif;">Резервное копирование данных</h2>
+<div class="backup-controls">
+<button class="btn-primary btn-rounded" onclick="createBackup()">💾 Создать резервную копию</button>
+<button class="btn-secondary btn-rounded" onclick="restoreBackupFromFile()">🔄 Восстановить из файла</button>
+<button class="btn-danger btn-rounded" onclick="clearAllData()">🗑️ Очистить все данные</button>
+</div>
+<div style="margin-top: var(--space-24); padding: var(--space-16); background: var(--color-bg-accent); border-radius: var(--radius-lg); border: 2px solid var(--color-border-light);">
+<h3 style="margin-bottom: var(--space-12); font-size: 16px; font-family: 'Playfair Display', serif; color: var(--color-primary);">Информация о данных</h3>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-12);">
+<div><div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase;">Последнее сохранение</div><div id="lastSaveTime" style="color: var(--color-text-primary); font-weight: 600;">—</div></div>
+<div><div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase;">Размер данных</div><div id="dataSize" style="color: var(--color-text-primary); font-weight: 600;">—</div></div>
+<div><div style="font-size: 11px; color: var(--color-text-muted); text-transform: uppercase;">Автосохранение</div><div style="color: var(--color-success); font-weight: 600;">Включено</div></div>
+</div>
+</div>
+<div style="margin-top: var(--space-24)"><h3 style="margin-bottom: var(--space-12); font-size: 16px; font-family: 'Playfair Display', serif; color: var(--color-primary);">Последние резервные копии</h3><div id="backupListContainer"></div></div>
+</div>
+</div>
+
+<!-- IUL MODULE TAB -->
+<div id="iulTab" class="tab-content">
+<div class="section">
+<div class="section-header">
+<h2>📄 Обработка ИУЛ</h2>
+<button class="iul-signature-list-btn" onclick="openSignatureListModal()" title="Список подписей">📋</button>
+</div>
+<div class="iul-upload-area" id="iulUploadArea">
+<h2>Загрузите до 3 PDF-файлов</h2>
+<p>Перетащите файлы сюда или нажмите кнопку для выбора</p>
+<input type="file" id="iulFileInput" accept=".pdf" multiple style="display: none" />
+<div class="button-group" style="justify-content: center;">
+<button class="btn-primary" onclick="document.getElementById('iulFileInput').click()">Выбрать PDF</button>
+<button class="iul-process-btn" id="iulProcessBtn" title="Обработать" style="display: none;">
+<svg class="iul-process-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+<path d="M12 4V2M12 22V20M20 12H22M2 12H4M4.93 4.93L6.34 6.34M17.66 17.66L19.07 19.07M4.93 19.07L6.34 17.66M19.07 4.93L17.66 6.34" stroke="white" stroke-width="2" stroke-linecap="round"/>
+</svg>
+</button>
+</div>
+<div class="iul-file-list" id="iulFileListContainer" style="display: none;">
+<h4>Загруженные файлы:</h4>
+<table class="iul-file-table">
+<thead><tr><th>Имя файла</th><th style="text-align: right;">Размер</th></tr></thead>
+<tbody id="iulFileListBody"></tbody>
+</table>
+</div>
+</div>
+<div class="iul-info-box" id="iulFileInfo">
+<h4 style="color: var(--color-iul); margin-bottom: var(--space-12);">Информация о файле</h4>
+<div class="iul-info-row"><span class="iul-info-label">Файл:</span><span id="iulFileName" class="iul-info-value">—</span></div>
+<div class="iul-info-row"><span class="iul-info-label">Размер:</span><span id="iulFileSize" class="iul-info-value">—</span></div>
+<div class="iul-info-row"><span class="iul-info-label">Страниц:</span><span id="iulPageCount" class="iul-info-value">—</span></div>
+<div class="iul-info-row"><span class="iul-info-label">Загружен:</span><span id="iulUploadDate" class="iul-info-value">—</span></div>
+</div>
+<div class="iul-results" id="iulResultsSection">
+<h4 style="color: var(--color-iul); margin-bottom: var(--space-16);">Результаты обработки</h4>
+<div class="iul-progress-container" id="iulProgressContainer" style="display: none;">
+<p>Обработка файла: <span id="iulProgressPercent">0%</span></p>
+<progress class="iul-progress-bar" id="iulProgressBar" value="0" max="100"></progress>
+</div>
+<div id="iulMultiPreviewContainer"></div>
+<div class="iul-controls-row">
+<div class="iul-quality-selector">
+<label for="iulPdfQuality">Качество PDF:</label>
+<select id="iulPdfQuality" class="iul-quality-select">
+<option value="1.5">Низкое</option>
+<option value="2.0" selected>Среднее</option>
+<option value="3.0">Высокое</option>
+</select>
+</div>
+<button class="btn-secondary" onclick="resetIUL()">Сбросить</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- MODALS (Office) -->
+<div id="addItemModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h3>➕ Добавить товар вручную</h3><button class="close-btn" onclick="closeAddItemModal()">&times;</button></div>
+<form onsubmit="addManualItem(event)" id="addManualForm">
+<div class="form-group">
+<div class="input-wrapper"><label for="manualName">Название товара *</label><input type="text" id="manualName" required /></div>
+<div class="input-wrapper"><label for="manualArticle">Артикул *</label><input type="text" id="manualArticle" required /></div>
+</div>
+<div class="form-group">
+<div class="input-wrapper"><label for="manualCategory">Категория *</label><select id="manualCategory" required onchange="onManualCategoryChange()"><option value="">Выберите категорию</option></select></div>
+<div class="input-wrapper"><label for="manualLink">Ссылка на товар</label><input type="url" id="manualLink" /></div>
+</div>
+<div id="manualCategoryItems" style="display: none; margin-bottom: var(--space-16)"><label>Товары из этой категории:</label><div id="manualCategoryItemsList" class="category-items-list"></div></div>
+<div class="form-group">
+<div class="input-wrapper"><label for="manualQuantity">Текущее количество *</label><input type="number" id="manualQuantity" min="0" value="0" required /></div>
+<div class="input-wrapper"><label for="manualLastPurchase">Количество закупа *</label><input type="number" id="manualLastPurchase" min="0" value="10" required /></div>
+<div class="input-wrapper"><label for="manualMinLevel">Минимальный уровень *</label><input type="number" id="manualMinLevel" min="0" value="5" required /></div>
+</div>
+<div class="button-group">
+<button type="submit" class="btn-primary">➕ Добавить товар в инвентарь</button>
+<button type="button" class="btn-secondary" onclick="resetManualForm()">🔄 Очистить</button>
+<button type="button" class="btn-secondary" onclick="closeAddItemModal()">✖️ Закрыть</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="editModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h3>Редактировать товар</h3><button class="close-btn" onclick="closeModal()">&times;</button></div>
+<form onsubmit="saveEdit(event)" id="editForm">
+<div class="form-group">
+<div class="input-wrapper"><label for="editName">Название</label><input type="text" id="editName" required /></div>
+<div class="input-wrapper"><label for="editArticle">Артикул</label><input type="text" id="editArticle" required /></div>
+</div>
+<div class="form-group">
+<div class="input-wrapper"><label for="editProductLink">Ссылка на товар</label><input type="url" id="editProductLink" /></div>
+</div>
+<div class="form-group">
+<div class="input-wrapper"><label for="editQuantity">Остаток</label><input type="number" id="editQuantity" min="0" required /></div>
+<div class="input-wrapper"><label for="editMinLevel">Минимальный уровень</label><input type="number" id="editMinLevel" min="0" required /></div>
+</div>
+<div class="button-group">
+<button type="submit" class="btn-primary">Сохранить</button>
+<button type="button" class="btn-secondary" onclick="closeModal()">Отмена</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="addCategoryModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h3 id="categoryModalTitle">Добавить новую категорию</h3><button class="close-btn" onclick="closeCategoryModal()">&times;</button></div>
+<form onsubmit="saveCategory(event)" id="categoryForm">
+<input type="hidden" id="editCategoryId" />
+<div class="form-group"><div class="input-wrapper"><label for="categoryName">Название категории *</label><input type="text" id="categoryName" required /></div></div>
+<div class="form-group"><div class="input-wrapper"><label>Товары в категории</label><div id="categoryProductsList"></div><button type="button" class="btn-secondary btn-small" onclick="addProductField()" style="margin-top: var(--space-12)">+ Добавить товар</button></div></div>
+<div class="button-group">
+<button type="submit" class="btn-primary" id="categorySubmitBtn">Сохранить категорию</button>
+<button type="button" class="btn-secondary" onclick="closeCategoryModal()">Отмена</button>
+</div>
+</form>
+</div>
+</div>
+
+<div id="createOrderModal" class="modal">
+<div class="modal-content">
+<div class="modal-header"><h3>➕ Создать новый заказ</h3><button class="close-btn" onclick="closeCreateOrderModal()">&times;</button></div>
+<form onsubmit="addToOrderFromModal(event)" id="createOrderForm">
+<div class="form-group"><div class="input-wrapper"><label for="modalOrderCategory">Категория *</label><select id="modalOrderCategory" required onchange="onModalOrderCategoryChange()"><option value="">Выбрать категорию</option></select></div></div>
+<div id="modalOrderCategoryProducts" class="category-products" style="display: none; padding: var(--space-16); background: var(--color-bg-accent); border-radius: var(--radius-md); margin-bottom: var(--space-16);"><h4 style="margin-bottom: var(--space-12); font-size: 14px;">Доступные товары в категории:</h4><div id="modalOrderProductsList"></div></div>
+<div class="form-group">
+<div class="input-wrapper"><label for="modalOrderItemName">Название товара *</label><input type="text" id="modalOrderItemName" required /></div>
+<div class="input-wrapper"><label for="modalOrderArticleNumber">Артикул *</label><div class="input-with-button"><input type="text" id="modalOrderArticleNumber" required /><button type="button" class="check-article-btn" onclick="openProductLinkFromModalOrderForm()" title="Открыть ссылку на товар">🔍</button></div></div>
+</div>
+<div class="form-group"><div class="input-wrapper"><label for="modalOrderProductLinkInput">Ссылка на товар</label><input type="url" id="modalOrderProductLinkInput" /></div></div>
+<div class="form-group">
+<div class="input-wrapper"><label for="modalOrderQuantity">Количество для заказа *</label><input type="number" id="modalOrderQuantity" min="1" required /></div>
+<div class="input-wrapper"><label for="modalOrderPrice">Цена за единицу (₽) *</label><input type="number" id="modalOrderPrice" min="0" step="0.01" required /></div>
+<div class="input-wrapper"><label for="modalOrderMinLevel">Минимальный уровень для склада *</label><input type="number" id="modalOrderMinLevel" min="0" required /></div>
+</div>
+<div class="button-group">
+<button type="submit" class="btn-primary">Добавить в заказ</button>
+<button type="button" class="btn-secondary" onclick="resetModalOrderForm()">Очистить</button>
+<button type="button" class="btn-secondary" onclick="closeCreateOrderModal()">Закрыть</button>
+</div>
+</form>
+</div>
+</div>
+
+<!-- Signature List Modal -->
+<div id="signatureListModal" class="modal">
+<div class="modal-content signature-modal-content">
+<div class="modal-header"><h3>Список подписей (<span id="signaturesCount">0</span>)</h3><button class="close-btn" onclick="closeSignatureListModal()">&times;</button></div>
+<div style="display: flex; gap: var(--space-10); margin-bottom: var(--space-12); flex-wrap: wrap;">
+    <button class="btn-primary" onclick="openAddSignatureModal()" style="flex: 1; min-width: 120px; padding: var(--space-8); font-size: 12px;">➕ Добавить</button>
+    <button class="btn-primary" onclick="exportSignatures()" style="flex: 1; min-width: 120px; padding: var(--space-8); font-size: 12px;">📤 Экспорт</button>
+    <button class="btn-secondary" onclick="importSignatures()" style="flex: 1; min-width: 120px; padding: var(--space-8); font-size: 12px;">📥 Импорт</button>
+    <button class="btn-danger" id="deleteSelectedSignaturesBtn" onclick="deleteSelectedSignatures()" style="flex: 1; min-width: 120px; padding: var(--space-8); font-size: 12px;" disabled>🗑️ Удалить</button>
+</div>
+
+<div class="form-group"><input type="text" id="signatureSearch" placeholder="Поиск по фамилии..." style="width: 100%; padding: var(--space-10); margin-bottom: var(--space-12);" oninput="renderSignaturesList()" /></div>
+<div id="signaturesListContainer" class="signatures-list-container"></div>
+</div>
+</div>
+
+<!-- Add Signature Modal -->
+<div id="addSignatureModal" class="modal">
+<div class="modal-content signature-modal-content">
+<div class="modal-header"><h3>➕ Добавить подпись</h3><button class="close-btn" onclick="closeAddSignatureModal()">&times;</button></div>
+<div class="form-group">
+<div class="input-wrapper"><label for="surnameInput">Фамилия (кириллица, заглавные) *</label><input type="text" id="surnameInput" placeholder="Например: ИВАНОВ" maxlength="50" /></div>
+</div>
+<div class="form-group">
+<div class="input-wrapper"><label for="signatureFileInput">Изображение (PNG/JPG) *</label><input type="file" id="signatureFileInput" accept="image/png,image/jpeg,image/jpg" /><div id="filePreview"></div></div>
+</div>
+<div class="button-group">
+<button type="button" class="btn-primary" onclick="saveSignature()">💾 Сохранить подпись</button>
+<button type="button" class="btn-secondary" onclick="closeAddSignatureModal()">✖️ Закрыть</button>
+</div>
+</div>
+</div>
+
+<div class="back-to-landing">
+<button onclick="goBackToLanding()">🏠 На главную</button>
+</div>
+</div>
+
+<script>
+// ==================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ====================
+let inventory = [], history = [], orders = [], categoriesDatabase = {}, backupMetadata = [];
+let editingId = null, editingCategoryId = null;
+let currentSort = { column: null, direction: 1 }, historySort = { column: null, direction: 1 }, monthlyHistorySort = { column: null, direction: 1 };
+let lastSaveTime = null, currentHistoryTab = "purchases", selectedMonth = "all", selectedYear = "all", currentTab = "inventory";
+let lastFocusedElement = null, fuseInventory = null, fuseCategories = null, expandedCategory = null;
+let iulSelectedFiles = [], iulProcessedResults = [];
+let iulSignatureDatabase = {
+"ИВАНОВ": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+"ПЕТРОВ": "image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+};
+
+// ==================== LANDING PAGE FUNCTIONS ====================
+function selectModule(module) {
+if (module === 'office') {
+document.getElementById('landingPage').classList.add('hidden');
+document.getElementById('mainApp').classList.add('active');
+document.getElementById('mainNav').style.display = 'flex';
+initializeFromStorage();
+renderCategoriesSelect("manualCategory");
+renderCategoriesSelect("modalOrderCategory");
+renderActiveOrders();
+renderHistorySummary();
+renderMonthlyHistory();
+filterInventory();
+switchTab('inventory');
+} else if (module === 'iul') {
+document.getElementById('landingPage').classList.add('hidden');
+document.getElementById('mainApp').classList.add('active');
+document.getElementById('mainNav').style.display = 'none';
+switchTab('iul');
+}
+}
+
+function goBackToLanding() {
+document.getElementById('mainApp').classList.remove('active');
+document.getElementById('landingPage').classList.remove('hidden');
+closeAllModals();
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+function initializeFromStorage() {
+try {
+const savedInventory = localStorage.getItem("office_inventory");
+const savedHistory = localStorage.getItem("office_history");
+const savedCategories = localStorage.getItem("office_categories");
+const savedOrders = localStorage.getItem("office_orders");
+const savedBackups = localStorage.getItem("office_backup_metadata");
+const savedTime = localStorage.getItem("office_last_save");
+const savedSignatures = localStorage.getItem("customSignatures");
+if (savedInventory) inventory = JSON.parse(savedInventory);
+if (savedHistory) history = JSON.parse(savedHistory);
+if (savedOrders) orders = JSON.parse(savedOrders);
+if (savedBackups) backupMetadata = JSON.parse(savedBackups);
+else backupMetadata = [];
+if (savedCategories) categoriesDatabase = JSON.parse(savedCategories);
+else initializeDefaultCategories();
+if (savedTime) { lastSaveTime = new Date(savedTime); updateLastSaveTime(); }
+if (savedSignatures) {
+const customSigs = JSON.parse(savedSignatures);
+iulSignatureDatabase = { ...iulSignatureDatabase, ...customSigs };
+}
+updateDataSize();
+initFuseInventory();
+initFuseCategories();
+renderBackupList();
+} catch (error) {
+console.error("Ошибка загрузки данных:", error);
+alert("Ошибка загрузки данных. Начинаем с пустой базы.");
+}
+}
+
+function initializeDefaultCategories() {
+categoriesDatabase = {
+"Пружины 51": [{ name: "Пружины для переплета пластиковые Attache 51 мм белые (50 штук)", article: "ATT-PRUJ-51-W", link: "" }],
+"Бумага А4": [{ name: "Бумага офисная А4 80г/м² 500л Attache", article: "ATT-А4-500", link: "" }],
+"Короб архивный": [{ name: "Короб архивный гофрокартон Attache Selection", article: "ATT-KOR-ARH", link: "" }]
+};
+saveCategoriesToStorage();
+}
+
+// ==================== СОХРАНЕНИЕ ====================
+function saveToStorage() {
+try {
+localStorage.setItem("office_inventory", JSON.stringify(inventory));
+localStorage.setItem("office_history", JSON.stringify(history));
+localStorage.setItem("office_orders", JSON.stringify(orders));
+localStorage.setItem("office_last_save", new Date().toISOString());
+lastSaveTime = new Date();
+updateLastSaveTime();
+updateDataSize();
+} catch (error) { console.error("Ошибка сохранения данных:", error); }
+}
+
+function saveCategoriesToStorage() {
+try {
+localStorage.setItem("office_categories", JSON.stringify(categoriesDatabase));
+localStorage.setItem("office_last_save", new Date().toISOString());
+lastSaveTime = new Date();
+updateLastSaveTime();
+updateDataSize();
+} catch (error) { console.error("Ошибка сохранения категорий:", error); }
+}
+
+function saveBackupMetadata() {
+try { localStorage.setItem("office_backup_metadata", JSON.stringify(backupMetadata)); renderBackupList(); }
+catch (error) { console.error("Ошибка сохранения метаданных бэкапов:", error); }
+}
+
+function updateLastSaveTime() {
+const element = document.getElementById("lastSaveTime");
+if (lastSaveTime && element) element.textContent = lastSaveTime.toLocaleString("ru-RU");
+}
+
+function updateDataSize() {
+const element = document.getElementById("dataSize");
+if (element) {
+try {
+const totalSize = JSON.stringify(inventory).length + JSON.stringify(history).length + JSON.stringify(orders).length + JSON.stringify(categoriesDatabase).length;
+element.textContent = (totalSize / 1024).toFixed(2) + " KB";
+} catch { element.textContent = "—"; }
+}
+}
+
+function initFuseInventory() {
+fuseInventory = new Fuse(inventory, { keys: ["name", "article"], threshold: 0.3, ignoreLocation: true, findAllMatches: true });
+}
+
+function initFuseCategories() {
+const categoriesList = Object.keys(categoriesDatabase).map(name => ({ name }));
+fuseCategories = new Fuse(categoriesList, { keys: ["name"], threshold: 0.3 });
+}
+
+function saveFocus(event) { lastFocusedElement = event ? event.target : null; }
+function restoreFocus() {
+if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+setTimeout(() => { try { lastFocusedElement.focus(); } catch (e) {} }, 50);
+}
+}
+
+// ==================== НАВИГАЦИЯ ====================
+window.switchTab = function(tabName) {
+currentTab = tabName;
+document.querySelectorAll(".tab-content").forEach(c => { c.style.display = "none"; c.classList.remove("active"); });
+const selectedTab = document.getElementById(tabName === 'iul' ? 'iulTab' : tabName);
+if (selectedTab) { selectedTab.style.display = "block"; selectedTab.classList.add("active"); }
+document.querySelectorAll(".nav-tab").forEach(tab => {
+tab.classList.remove("active");
+if (tab.dataset.tab === tabName) tab.classList.add("active");
+});
+if (tabName === "categories") { renderCategoriesList(); renderCategoriesSelect("manualCategory"); renderCategoriesSelect("modalOrderCategory"); }
+else if (tabName === "orders") { renderActiveOrders(); renderCategoriesSelect("modalOrderCategory"); }
+else if (tabName === "history") { renderHistorySummary(); renderMonthlyHistory(); }
+else if (tabName === "backup") { updateDataSize(); updateLastSaveTime(); renderBackupList(); }
+else if (tabName === "inventory") { filterInventory(); }
+};
+
+// ==================== ИНВЕНТАРЬ ====================
+function getStatusBadge(quantity, minLevel) {
+if (quantity === 0) return { class: "status-critical", text: "Нет в наличии" };
+if (quantity <= minLevel) return { class: "status-low", text: "Требуется заказ" };
+return { class: "status-ok", text: "В наличии" };
+}
+
+function renderInventory(filteredItems = null) {
+const list = document.getElementById("inventoryList");
+let itemsToRender = filteredItems !== null ? filteredItems : inventory;
+if (itemsToRender.length === 0) {
+list.innerHTML = '<div class="empty-state"><div style="font-size: 64px; margin-bottom: var(--space-16);">📦</div><p>Нет товаров в инвентаре</p><button class="btn-primary" onclick="switchTab(\'orders\')" style="margin-top: var(--space-16);">Создать заказ</button></div>';
+return;
+}
+if (currentSort.column) {
+itemsToRender.sort((a, b) => {
+let aVal = a[currentSort.column], bVal = b[currentSort.column];
+if (typeof aVal === "string") { aVal = aVal.toLowerCase(); bVal = bVal.toLowerCase(); }
+if (aVal < bVal) return -1 * currentSort.direction;
+if (aVal > bVal) return 1 * currentSort.direction;
+return 0;
+});
+}
+let html = '<div class="table-wrapper"><table><thead><tr>' +
+'<th onclick="sortInventory(\'name\')">Товар <span class="sort-indicator">' + getSortIndicator("name") + '</span></th>' +
+'<th>Артикул</th>' +
+'<th onclick="sortInventory(\'category\')">Категория <span class="sort-indicator">' + getSortIndicator("category") + '</span></th>' +
+'<th onclick="sortInventory(\'quantity\')">Остаток <span class="sort-indicator">' + getSortIndicator("quantity") + '</span></th>' +
+'<th onclick="sortInventory(\'minLevel\')">Мин. уровень <span class="sort-indicator">' + getSortIndicator("minLevel") + '</span></th>' +
+'<th onclick="sortInventory(\'status\')">Статус <span class="sort-indicator">' + getSortIndicator("status") + '</span></th>' +
+'<th>Действия</th></tr></thead><tbody>';
+itemsToRender.forEach(item => {
+const status = getStatusBadge(item.quantity, item.minLevel);
+html += "<tr>" +
+"<td><strong>" + escapeHtml(item.name) + "</strong></td>" +
+'<td class="article-cell">' + escapeHtml(item.article) + ' <button class="article-link-btn" onclick="openProductLinkFromTable(' + item.id + ')" title="Открыть ссылку">🔍</button></td>' +
+"<td>" + escapeHtml(item.category) + "</td>" +
+"<td>" + item.quantity + "</td>" +
+"<td>" + item.minLevel + "</td>" +
+'<td><span class="status-badge ' + status.class + '">' + status.text + '</span></td>' +
+'<td><div class="action-buttons-grid">' +
+'<button class="btn-action-row1" onclick="updateQuantity(' + item.id + ', 1)">+1</button>' +
+'<button class="btn-action-row1" onclick="openEdit(' + item.id + ', event)">✏️</button>' +
+'<button class="btn-action-row2" onclick="updateQuantity(' + item.id + ', -1)">-1</button>' +
+'<button class="btn-action-row2 btn-icon-sm-danger" onclick="deleteItem(' + item.id + ')">🗑️</button>' +
+'</div></td></tr>';
+});
+html += "</tbody></table></div>";
+list.innerHTML = html;
+}
+
+function escapeHtml(str) { if (!str) return ""; return str.replace(/[&<>]/g, m => m === "&" ? "&amp;" : m === "<" ? "&lt;" : m === ">" ? "&gt;" : m); }
+function sortInventory(column) {
+if (currentSort.column === column) currentSort.direction *= -1;
+else { currentSort.column = column; currentSort.direction = 1; }
+filterInventory();
+}
+function getSortIndicator(column) { return currentSort.column === column ? (currentSort.direction === 1 ? "▲" : "▼") : ""; }
+function filterInventory() {
+const searchTerm = document.getElementById("searchInventory").value.trim();
+let filtered = searchTerm === "" ? inventory : (fuseInventory ? fuseInventory.search(searchTerm).map(r => r.item) : inventory);
+renderInventory(filtered);
+}
+function updateQuantity(id, change) {
+const item = inventory.find(i => i.id === id);
+if (item) {
+item.quantity += change;
+if (item.quantity < 0) item.quantity = 0;
+saveToStorage();
+addHistory(change > 0 ? "Пополнение" : "Расход", item.name, Math.abs(change), 0, item.category);
+filterInventory();
+renderMonthlyHistory();
+}
+}
+function openEdit(id, event) {
+saveFocus(event);
+editingId = id;
+const item = inventory.find(i => i.id === id);
+document.getElementById("editName").value = item.name;
+document.getElementById("editArticle").value = item.article;
+document.getElementById("editProductLink").value = item.link || "";
+document.getElementById("editQuantity").value = item.quantity;
+document.getElementById("editMinLevel").value = item.minLevel;
+document.getElementById("editModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("editName").focus(), 100);
+}
+function saveEdit(event) {
+event.preventDefault();
+const item = inventory.find(i => i.id === editingId);
+if (item) {
+item.name = document.getElementById("editName").value;
+item.article = document.getElementById("editArticle").value;
+item.link = document.getElementById("editProductLink").value;
+item.quantity = parseInt(document.getElementById("editQuantity").value);
+item.minLevel = parseInt(document.getElementById("editMinLevel").value);
+saveToStorage();
+filterInventory();
+closeModal();
+}
+}
+function deleteItem(id) {
+const item = inventory.find(i => i.id === id);
+if (confirm(`Удалить "${item.name}"?`)) {
+inventory = inventory.filter(i => i.id !== id);
+saveToStorage();
+addHistory("Удален товар", item.name, item.quantity, 0, item.category);
+filterInventory();
+renderMonthlyHistory();
+}
+}
+function isValidUrl(string) { try { return new URL(string).protocol.startsWith("http"); } catch { return false; } }
+async function openProductLinkFromTable(itemId) {
+const item = inventory.find(i => i.id === itemId);
+if (!item) return;
+let link = item.link;
+if (!link && item.category && item.article && categoriesDatabase[item.category]) {
+const product = categoriesDatabase[item.category].find(p => p.article === item.article);
+if (product && product.link) link = product.link;
+}
+if (link && isValidUrl(link)) window.open(link, "_blank");
+else alert("Ссылка на товар не найдена.");
+}
+
+// ==================== КАТЕГОРИИ ====================
+function renderCategoriesList(filteredNames = null) {
+const categoriesList = document.getElementById("categoriesList");
+let categories = filteredNames ? filteredNames : Object.keys(categoriesDatabase);
+if (categories.length === 0) {
+categoriesList.innerHTML = '<div class="empty-state"><div style="font-size: 64px; margin-bottom: var(--space-16);">📁</div><p>Нет добавленных категорий</p><button class="btn-primary" onclick="openAddCategoryModal(event)" style="margin-top: var(--space-16);">Добавить первую категорию</button></div>';
+return;
+}
+let html = '<div class="table-wrapper"><table><thead><tr><th>Категория</th><th>Количество товаров</th><th>Действия</th></tr></thead><tbody>';
+categories.forEach(category => {
+const productsCount = categoriesDatabase[category].length;
+html += `<tr class="category-row" onclick="toggleCategory('${category}')">` +
+`<td><strong>${escapeHtml(category)}</strong></td>` +
+`<td>${productsCount} товар(ов)</td>` +
+`<td><button class="btn-small btn-secondary" onclick="event.stopPropagation(); editCategory('${category}', event)">✏️ Редактировать</button> ` +
+`<button class="btn-small btn-danger" onclick="event.stopPropagation(); deleteCategory('${category}')">🗑️ Удалить</button></td></tr>`;
+if (expandedCategory === category) {
+html += `<tr class="products-row"><td colspan="3"><div class="products-container">`;
+categoriesDatabase[category].forEach((product, idx) => {
+html += `<div class="product-item">` +
+`<div class="product-info"><div class="product-name">${escapeHtml(product.name)}</div><div class="product-article">Артикул: ${escapeHtml(product.article)}</div>${product.link ? `<a href="${product.link}" target="_blank" class="product-link">ссылка</a>` : ""}</div>` +
+`<div class="product-actions"><button class="select-product-btn" onclick="event.stopPropagation(); selectProductFromCategory('${category}', ${idx})">Выбрать</button>` +
+`<button class="btn-small btn-secondary" onclick="event.stopPropagation(); openProductLinkFromCategory('${category}', '${product.article}')">🔍</button></div></div>`;
+});
+html += `</div></td></tr>`;
+}
+});
+html += "</tbody></table></div>";
+categoriesList.innerHTML = html;
+}
+function toggleCategory(category) { expandedCategory = expandedCategory === category ? null : category; filterCategories(); }
+function filterCategories() {
+const searchTerm = document.getElementById("searchCategories").value.trim();
+let filteredNames = searchTerm === "" ? Object.keys(categoriesDatabase) : (fuseCategories ? fuseCategories.search(searchTerm).map(r => r.item.name) : Object.keys(categoriesDatabase));
+renderCategoriesList(filteredNames);
+}
+function selectProductFromCategory(category, index) {
+const product = categoriesDatabase[category][index];
+document.getElementById("modalOrderItemName").value = product.name;
+document.getElementById("modalOrderArticleNumber").value = product.article;
+document.getElementById("modalOrderProductLinkInput").value = product.link || "";
+}
+function openProductLinkFromCategory(category, article) {
+if (!category || !article || !categoriesDatabase[category]) return alert("Товар не найден");
+const product = categoriesDatabase[category].find(p => p.article === article);
+let link = product?.link;
+if (link && isValidUrl(link)) window.open(link, "_blank");
+else alert("Ссылка не найдена");
+}
+function renderCategoriesSelect(selectId) {
+const select = document.getElementById(selectId);
+if (!select) return;
+const selected = select.value;
+select.innerHTML = '<option value="">Выбрать категорию</option>';
+Object.keys(categoriesDatabase).forEach(cat => {
+const opt = document.createElement("option");
+opt.value = cat;
+opt.textContent = cat;
+select.appendChild(opt);
+});
+if (selected) select.value = selected;
+}
+function onManualCategoryChange() {
+const category = document.getElementById("manualCategory").value;
+const container = document.getElementById("manualCategoryItems");
+const list = document.getElementById("manualCategoryItemsList");
+if (category && categoriesDatabase[category]?.length) {
+container.style.display = "block";
+list.innerHTML = "";
+categoriesDatabase[category].forEach((product, idx) => {
+const div = document.createElement("div");
+div.className = "category-item";
+div.innerHTML = `<div><div class="category-item-name">${escapeHtml(product.name)}</div><div class="category-item-article">Артикул: ${escapeHtml(product.article)}</div></div><button type="button" class="category-item-use" onclick="fillFromCategoryProduct('${category}', ${idx})">Использовать</button>`;
+list.appendChild(div);
+});
+} else container.style.display = "none";
+}
+function fillFromCategoryProduct(category, idx) {
+const product = categoriesDatabase[category][idx];
+document.getElementById("manualName").value = product.name;
+document.getElementById("manualArticle").value = product.article;
+document.getElementById("manualLink").value = product.link || "";
+document.getElementById("manualQuantity").focus();
+}
+function openAddCategoryModal(event) {
+saveFocus(event);
+editingCategoryId = null;
+document.getElementById("categoryModalTitle").textContent = "Добавить новую категорию";
+document.getElementById("categorySubmitBtn").textContent = "Сохранить категорию";
+document.getElementById("categoryForm").reset();
+document.getElementById("categoryProductsList").innerHTML = "";
+addProductField();
+document.getElementById("addCategoryModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("categoryName").focus(), 100);
+}
+function editCategory(categoryName, event) {
+saveFocus(event);
+editingCategoryId = categoryName;
+document.getElementById("categoryModalTitle").textContent = "Редактировать категорию";
+document.getElementById("categorySubmitBtn").textContent = "Обновить категорию";
+document.getElementById("categoryName").value = categoryName;
+document.getElementById("categoryProductsList").innerHTML = "";
+if (categoriesDatabase[categoryName]) {
+categoriesDatabase[categoryName].forEach(p => addProductField(p.name, p.article, p.link));
+} else addProductField();
+document.getElementById("addCategoryModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("categoryName").focus(), 100);
+}
+function addProductField(name = "", article = "", link = "") {
+const list = document.getElementById("categoryProductsList");
+const div = document.createElement("div");
+div.className = "form-group";
+div.style.marginBottom = "var(--space-12)";
+div.style.padding = "var(--space-12)";
+div.style.background = "var(--color-bg-accent)";
+div.style.borderRadius = "var(--radius-md)";
+div.style.border = "2px solid var(--color-border)";
+div.innerHTML = `<div class="input-wrapper"><label>Название товара</label><input type="text" class="product-name-input" value="${name.replace(/"/g, "&quot;")}"></div><div class="input-wrapper"><label>Артикул</label><input type="text" class="product-article-input" value="${article.replace(/"/g, "&quot;")}"></div><div class="input-wrapper"><label>Ссылка на товар</label><input type="url" class="product-link-input" value="${link.replace(/"/g, "&quot;")}"></div><div style="display: flex; justify-content: flex-end; margin-top: var(--space-8);"><button type="button" class="btn-tiny btn-danger" onclick="this.closest('.form-group').remove()">Удалить</button></div>`;
+list.appendChild(div);
+}
+function saveCategory(event) {
+event.preventDefault();
+const categoryName = document.getElementById("categoryName").value.trim();
+if (!categoryName) return alert("Введите название категории");
+const products = [];
+document.querySelectorAll("#categoryProductsList .form-group").forEach(div => {
+const name = div.querySelector(".product-name-input")?.value.trim();
+const article = div.querySelector(".product-article-input")?.value.trim();
+const link = div.querySelector(".product-link-input")?.value.trim();
+if (name && article) products.push({ name, article, link });
+});
+if (products.length === 0) return alert("Добавьте хотя бы один товар");
+if (editingCategoryId && editingCategoryId !== categoryName) delete categoriesDatabase[editingCategoryId];
+categoriesDatabase[categoryName] = products;
+saveCategoriesToStorage();
+renderCategoriesSelect("manualCategory");
+renderCategoriesSelect("modalOrderCategory");
+filterCategories();
+closeCategoryModal();
+alert("Категория сохранена!");
+}
+function deleteCategory(categoryName) {
+if (confirm(`Удалить категорию "${categoryName}"?`)) {
+delete categoriesDatabase[categoryName];
+saveCategoriesToStorage();
+renderCategoriesSelect("manualCategory");
+renderCategoriesSelect("modalOrderCategory");
+filterCategories();
+}
+}
+function closeCategoryModal() { closeAllModals(); }
+
+// ==================== ЗАКАЗЫ ====================
+function generateOrderNumber() {
+const now = new Date();
+const month = (now.getMonth() + 1).toString().padStart(2, "0");
+const year = now.getFullYear();
+let counter = localStorage.getItem(`order_counter_${year}_${month}`) || 0;
+counter = parseInt(counter) + 1;
+localStorage.setItem(`order_counter_${year}_${month}`, counter);
+return `${counter.toString().padStart(2, "0")}/${month}-${year}`;
+}
+function openCreateOrderModal(event) {
+saveFocus(event);
+renderCategoriesSelect("modalOrderCategory");
+document.getElementById("createOrderForm").reset();
+document.getElementById("modalOrderCategoryProducts").style.display = "none";
+document.getElementById("createOrderModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("modalOrderCategory").focus(), 100);
+}
+function closeCreateOrderModal() { closeAllModals(); }
+function onModalOrderCategoryChange() {
+const category = document.getElementById("modalOrderCategory").value;
+const productsDiv = document.getElementById("modalOrderProductsList");
+const container = document.getElementById("modalOrderCategoryProducts");
+if (category && categoriesDatabase[category]) {
+container.style.display = "block";
+productsDiv.innerHTML = "";
+categoriesDatabase[category].forEach((product, idx) => {
+const div = document.createElement("div");
+div.className = "product-item";
+div.innerHTML = `<div class="product-info"><div class="product-name">${escapeHtml(product.name)}</div><div class="product-article">Артикул: ${escapeHtml(product.article)}</div>${product.link ? `<a href="${product.link}" target="_blank" class="product-link">ссылка</a>` : ""}</div><div class="product-actions"><button type="button" class="select-product-btn" onclick="selectProductFromModalCategory(${idx})">Выбрать</button><button type="button" class="btn-small btn-secondary" onclick="openProductLinkFromCategory('${category}', '${product.article}')">🔍</button></div>`;
+productsDiv.appendChild(div);
+});
+} else container.style.display = "none";
+}
+function selectProductFromModalCategory(index) {
+const category = document.getElementById("modalOrderCategory").value;
+const product = categoriesDatabase[category][index];
+document.getElementById("modalOrderItemName").value = product.name;
+document.getElementById("modalOrderArticleNumber").value = product.article;
+document.getElementById("modalOrderProductLinkInput").value = product.link || "";
+}
+function openProductLinkFromModalOrderForm() {
+const category = document.getElementById("modalOrderCategory").value;
+const article = document.getElementById("modalOrderArticleNumber").value;
+const manualLink = document.getElementById("modalOrderProductLinkInput").value;
+let link = manualLink;
+if (!link && category && article && categoriesDatabase[category]) {
+const product = categoriesDatabase[category].find(p => p.article === article);
+if (product && product.link) link = product.link;
+}
+if (link && isValidUrl(link)) window.open(link, "_blank");
+else alert("Ссылка не найдена");
+}
+function addToOrderFromModal(event) {
+event.preventDefault();
+const category = document.getElementById("modalOrderCategory").value;
+const name = document.getElementById("modalOrderItemName").value;
+const article = document.getElementById("modalOrderArticleNumber").value;
+const link = document.getElementById("modalOrderProductLinkInput").value;
+const quantity = parseInt(document.getElementById("modalOrderQuantity").value);
+const price = parseFloat(document.getElementById("modalOrderPrice").value);
+const minLevel = parseInt(document.getElementById("modalOrderMinLevel").value);
+if (!category || !name || !article || !quantity || !price) return alert("Заполните все поля");
+const orderItem = { id: Date.now(), name, article, link, category, orderQuantity: quantity, price, minLevel, dateAdded: new Date().toLocaleDateString("ru-RU"), status: "pending", receivedDate: null, addedToInventory: false };
+let activeOrder = orders.find(o => o.status === "pending");
+if (!activeOrder) {
+activeOrder = { id: Date.now(), number: generateOrderNumber(), date: new Date().toISOString(), dateFormatted: new Date().toLocaleDateString("ru-RU"), items: [], status: "pending", totalAmount: 0, totalItems: 0 };
+orders.unshift(activeOrder);
+}
+activeOrder.items.push(orderItem);
+activeOrder.totalAmount += orderItem.orderQuantity * orderItem.price;
+activeOrder.totalItems = activeOrder.items.length;
+saveToStorage();
+renderActiveOrders();
+closeCreateOrderModal();
+resetModalOrderForm();
+alert("Товар добавлен в заказ!");
+}
+function resetModalOrderForm() {
+document.getElementById("createOrderForm").reset();
+document.getElementById("modalOrderCategoryProducts").style.display = "none";
+}
+function renderActiveOrders() {
+const container = document.getElementById("activeOrdersList");
+const pending = orders.filter(o => o.status === "pending");
+if (pending.length === 0) {
+container.innerHTML = '<div class="empty-state"><div style="font-size: 64px; margin-bottom: var(--space-16);">📋</div><p>Нет активных заказов</p><button class="btn-primary" onclick="openCreateOrderModal(event)" style="margin-top: var(--space-16);">Создать новый заказ</button></div>';
+return;
+}
+let html = "";
+pending.forEach(order => {
+html += `<div class="section" style="margin-bottom: var(--space-16);"><div class="section-header"><h3>Заказ №${order.number}</h3><div><button class="btn-primary" onclick="completeOrder(${order.id})">✅ Заказ получен</button><button class="btn-danger" onclick="cancelOrder(${order.id})" style="margin-left: 8px;">❌ Отменить</button><button class="btn-secondary" onclick="exportOrderToExcel(${order.id})" style="margin-left: 8px;">📥 Экспорт заказа</button></div></div>`;
+html += `<div style="margin-bottom: var(--space-16); display: flex; gap: var(--space-16); flex-wrap: wrap;"><div><strong>Дата:</strong> ${order.dateFormatted}</div><div><strong>Товаров:</strong> ${order.totalItems}</div><div><strong>Сумма:</strong> <span style="color: var(--color-success);">₽${order.totalAmount.toFixed(2)}</span></div></div>`;
+html += '<div class="table-wrapper"><table><thead><tr><th>Товар</th><th>Категория</th><th>Количество</th><th>Цена (₽)</th><th>Сумма (₽)</th><th>Действия</th></tr></thead><tbody>';
+order.items.forEach(item => {
+const total = item.orderQuantity * item.price;
+html += `<tr><td><strong>${escapeHtml(item.name)}</strong><br><span style="color: var(--color-text-secondary); font-size: 12px;">Арт: ${escapeHtml(item.article)}</span></td><td>${escapeHtml(item.category)}</td><td>${item.orderQuantity}</td><td>₽${item.price.toFixed(2)}</td><td style="color: var(--color-success);">₽${total.toFixed(2)}</td><td><div class="action-buttons-grid"><button class="btn-action-row1" onclick="editOrderItem(${order.id}, ${item.id})">✏️</button><button class="btn-action-row2 btn-icon-sm-danger" onclick="removeFromOrder(${order.id}, ${item.id})">🗑️</button></div></td></tr>`;
+});
+html += `</tbody><tfoot><tr><td colspan="4" style="text-align: right; font-weight: 600;">Итого:</td><td style="font-weight: 600; color: var(--color-success);">₽${order.totalAmount.toFixed(2)}</td><td></td></tr></tfoot></table></div></div>`;
+});
+container.innerHTML = html;
+}
+function completeOrder(orderId) {
+if (!confirm("Отметить заказ как полученный? Товары будут добавлены в инвентарь.")) return;
+const order = orders.find(o => o.id === orderId);
+if (!order) return;
+order.status = "received";
+order.receivedDate = new Date().toISOString();
+order.items.forEach(item => {
+const existing = inventory.find(i => i.article === item.article && i.category === item.category);
+if (existing) {
+existing.lastPurchase = item.orderQuantity;
+existing.quantity += item.orderQuantity;
+existing.minLevel = item.minLevel;
+if (item.link) existing.link = item.link;
+addHistory("Пополнение (заказ)", existing.name, item.orderQuantity, item.price, item.category);
+} else {
+const newItem = { id: Date.now(), name: item.name, article: item.article, link: item.link, category: item.category, quantity: item.orderQuantity, lastPurchase: item.orderQuantity, minLevel: item.minLevel, dateAdded: new Date().toLocaleDateString("ru-RU") };
+inventory.push(newItem);
+addHistory("Новый товар (заказ)", newItem.name, newItem.quantity, item.price, newItem.category);
+}
+item.addedToInventory = true;
+});
+saveToStorage();
+renderActiveOrders();
+filterInventory();
+alert("Заказ получен!");
+}
+function cancelOrder(orderId) {
+if (!confirm("Отменить заказ?")) return;
+const order = orders.find(o => o.id === orderId);
+if (order) { order.status = "cancelled"; saveToStorage(); renderActiveOrders(); }
+}
+function removeFromOrder(orderId, itemId) {
+const order = orders.find(o => o.id === orderId);
+if (!order) return;
+const idx = order.items.findIndex(i => i.id === itemId);
+if (idx !== -1) {
+const item = order.items[idx];
+order.totalAmount -= item.orderQuantity * item.price;
+order.items.splice(idx, 1);
+order.totalItems = order.items.length;
+if (order.items.length === 0) orders = orders.filter(o => o.id !== orderId);
+saveToStorage();
+renderActiveOrders();
+}
+}
+function editOrderItem(orderId, itemId) {
+const order = orders.find(o => o.id === orderId);
+if (!order) return;
+const item = order.items.find(i => i.id === itemId);
+if (!item) return;
+const newQ = prompt("Новое количество:", item.orderQuantity);
+if (newQ === null) return;
+const q = parseInt(newQ);
+if (isNaN(q) || q < 1) return alert("Некорректное количество");
+order.totalAmount -= item.orderQuantity * item.price;
+item.orderQuantity = q;
+order.totalAmount += item.orderQuantity * item.price;
+saveToStorage();
+renderActiveOrders();
+}
+function exportOrderToExcel(orderId) {
+const order = orders.find(o => o.id === orderId);
+if (!order) return;
+function escapeXml(unsafe) {
+if (!unsafe) return "";
+return unsafe.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+const months = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+const currentDate = new Date();
+const currentMonthName = months[currentDate.getMonth()];
+let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40">\n <Styles>\n  <Style ss:ID="Default" ss:Name="Normal">\n   <Alignment ss:Vertical="Center"/>\n   <Borders/>\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>\n   <Interior/>\n   <NumberFormat/>\n   <Protection/>\n  </Style>\n  <Style ss:ID="Header">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Bold="1"/>\n   <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n  <Style ss:ID="Cell">\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n   <Alignment ss:Vertical="Center" ss:WrapText="1"/>\n   <Interior/>\n  </Style>\n  <Style ss:ID="GreenText">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#008000"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n   <Alignment ss:Vertical="Center" ss:WrapText="1"/>\n  </Style>\n  <Style ss:ID="ContractorNumber">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n  <Style ss:ID="NumberGreenRight">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#008000"/>\n   <NumberFormat ss:Format="0.00"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n  <Style ss:ID="NumberGreenCenter">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#008000"/>\n   <NumberFormat ss:Format="0"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n  <Style ss:ID="NumberRight">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11"/>\n   <NumberFormat ss:Format="0.00"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n  <Style ss:ID="TotalBold">\n   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Bold="1"/>\n   <NumberFormat ss:Format="0.00"/>\n   <Interior ss:Color="#FFFFFF" ss:Pattern="Solid"/>\n   <Alignment ss:Horizontal="Right" ss:Vertical="Center"/>\n   <Borders>\n    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="2"/>\n    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>\n    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>\n   </Borders>\n  </Style>\n </Styles>\n';
+xml += ` <Worksheet ss:Name="Заказ_${order.number}">\n  <Table>\n   <Column ss:Width="300"/>\n   <Column ss:Width="100"/>\n   <Column ss:Width="100"/>\n   <Column ss:Width="100"/>\n   <Column ss:Width="120"/>\n   <Column ss:Width="100"/>\n   <Row>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Предмет затрат</Data></Cell>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Контрагент</Data></Cell>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Сумма за единицу</Data></Cell>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Количество за месяц</Data></Cell>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Итоговая сумма</Data></Cell>\n    <Cell ss:StyleID="Header"><Data ss:Type="String">Дата оплаты</Data></Cell>\n   </Row>\n`;
+let totalSum = 0;
+order.items.forEach(item => {
+const rowSum = item.orderQuantity * item.price;
+totalSum += rowSum;
+xml += `   <Row>\n    <Cell ss:StyleID="GreenText"><Data ss:Type="String">${escapeXml(item.name)}</Data></Cell>\n`;
+const articleValue = !isNaN(item.article) ? item.article : `"${escapeXml(item.article)}"`;
+xml += `    <Cell ss:StyleID="ContractorNumber"><Data ss:Type="${!isNaN(item.article) ? "Number" : "String"}">${articleValue}</Data></Cell>\n`;
+xml += `    <Cell ss:StyleID="NumberGreenRight"><Data ss:Type="Number">${item.price}</Data></Cell>\n`;
+xml += `    <Cell ss:StyleID="NumberGreenCenter"><Data ss:Type="Number">${item.orderQuantity}</Data></Cell>\n`;
+xml += `    <Cell ss:StyleID="NumberRight"><Data ss:Type="Number">${rowSum.toFixed(2)}</Data></Cell>\n`;
+xml += '    <Cell ss:StyleID="Cell"><Data ss:Type="String"></Data></Cell>\n   </Row>\n';
+});
+xml += `   <Row>\n    <Cell ss:StyleID="TotalBold"><Data ss:Type="String">ИТОГО на месяц:</Data></Cell>\n    <Cell ss:StyleID="Cell"><Data ss:Type="String"></Data></Cell>\n    <Cell ss:StyleID="Cell"><Data ss:Type="String"></Data></Cell>\n    <Cell ss:StyleID="Cell"><Data ss:Type="String"></Data></Cell>\n    <Cell ss:StyleID="TotalBold"><Data ss:Type="Number">${totalSum.toFixed(2)}</Data></Cell>\n    <Cell ss:StyleID="Cell"><Data ss:Type="String"></Data></Cell>\n   </Row>\n  </Table>\n </Worksheet>\n</Workbook>`;
+const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = `Заказ_${order.number}_${currentMonthName}.xls`;
+document.body.appendChild(link);
+link.click();
+document.body.removeChild(link);
+URL.revokeObjectURL(link.href);
+}
+
+// ==================== ИСТОРИЯ ====================
+function addHistory(operation, itemName, quantity, price, category) {
+const historyEntry = { id: Date.now(), date: new Date().toISOString(), dateFormatted: new Date().toLocaleDateString("ru-RU"), operation, item: itemName, quantity, price: price || 0, total: quantity * (price || 0), category: category || "Без категории" };
+history.unshift(historyEntry);
+saveToStorage();
+renderHistorySummary();
+}
+function renderHistorySummary() {
+const now = new Date();
+const currentMonth = now.getMonth();
+const currentYear = now.getFullYear();
+const monthlyPurchases = history.filter(h => ["Пополнение", "Новый товар (заказ)", "Пополнение (заказ)", "Ручное пополнение", "Ручное добавление"].includes(h.operation));
+const monthlyConsumption = history.filter(h => h.operation === "Расход");
+const thisMonthPurchases = monthlyPurchases.filter(h => { const date = new Date(h.date); return date.getMonth() === currentMonth && date.getFullYear() === currentYear; });
+const thisMonthConsumption = monthlyConsumption.filter(h => { const date = new Date(h.date); return date.getMonth() === currentMonth && date.getFullYear() === currentYear; });
+document.getElementById("totalOperations").textContent = history.length;
+document.getElementById("purchasesThisMonth").textContent = thisMonthPurchases.length;
+document.getElementById("consumptionThisMonth").textContent = thisMonthConsumption.length;
+const purchaseCost = thisMonthPurchases.reduce((sum, h) => sum + h.total, 0);
+document.getElementById("purchaseCostThisMonth").textContent = `₽${purchaseCost.toFixed(2)}`;
+const monthSelect = document.getElementById("historyMonth");
+const yearSelect = document.getElementById("historyYear");
+if (monthSelect.children.length <= 1) {
+monthSelect.innerHTML = '<option value="all">Все месяцы</option>';
+["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"].forEach((month, index) => {
+const option = document.createElement("option");
+option.value = index;
+option.textContent = month;
+if (index === currentMonth) option.selected = true;
+monthSelect.appendChild(option);
+});
+}
+if (yearSelect.children.length <= 1) {
+yearSelect.innerHTML = '<option value="all">Все годы</option>';
+const years = new Set(history.map(h => new Date(h.date).getFullYear()));
+if (years.size === 0) years.add(currentYear);
+Array.from(years).sort((a, b) => b - a).forEach(year => {
+const option = document.createElement("option");
+option.value = year;
+option.textContent = year;
+if (year === currentYear) option.selected = true;
+yearSelect.appendChild(option);
+});
+}
+}
+function renderMonthlyHistory() {
+selectedMonth = document.getElementById("historyMonth").value;
+selectedYear = document.getElementById("historyYear").value;
+let filteredPurchases = history.filter(h => ["Пополнение", "Новый товар (заказ)", "Пополнение (заказ)", "Ручное пополнение", "Ручное добавление"].includes(h.operation));
+let filteredConsumption = history.filter(h => h.operation === "Расход");
+if (selectedMonth !== "all" && selectedYear !== "all") {
+const month = parseInt(selectedMonth), year = parseInt(selectedYear);
+filteredPurchases = filteredPurchases.filter(h => { const date = new Date(h.date); return date.getMonth() === month && date.getFullYear() === year; });
+filteredConsumption = filteredConsumption.filter(h => { const date = new Date(h.date); return date.getMonth() === month && date.getFullYear() === year; });
+} else if (selectedYear !== "all") {
+const year = parseInt(selectedYear);
+filteredPurchases = filteredPurchases.filter(h => new Date(h.date).getFullYear() === year);
+filteredConsumption = filteredConsumption.filter(h => new Date(h.date).getFullYear() === year);
+}
+if (monthlyHistorySort.column) {
+const sortFunc = (a, b) => {
+let aVal = a[monthlyHistorySort.column], bVal = b[monthlyHistorySort.column];
+if (monthlyHistorySort.column === "date") { aVal = new Date(a.date); bVal = new Date(b.date); }
+if (typeof aVal === "string") { aVal = aVal.toLowerCase(); bVal = bVal.toLowerCase(); }
+if (aVal < bVal) return -1 * monthlyHistorySort.direction;
+if (aVal > bVal) return 1 * monthlyHistorySort.direction;
+return 0;
+};
+filteredPurchases.sort(sortFunc);
+filteredConsumption.sort(sortFunc);
+}
+const purchasesList = document.getElementById("purchasesList");
+if (filteredPurchases.length === 0) {
+purchasesList.innerHTML = '<tr><td colspan="6" style="text-align: center;">Нет данных о покупках</td></tr>';
+document.getElementById("purchasesTotal").innerHTML = "";
+} else {
+purchasesList.innerHTML = filteredPurchases.map(h => `<tr><td>${h.dateFormatted}</td><td>${escapeHtml(h.item)}</td><td style="text-align: center;">${h.quantity}</td><td class="price-cell">${h.price > 0 ? "₽" + h.price.toFixed(2) : "—"}</td><td class="total-cell purchase-amount">${h.total > 0 ? "₽" + h.total.toFixed(2) : "—"}</td><td>${escapeHtml(h.category)}</td></tr>`).join("");
+const total = filteredPurchases.reduce((sum, h) => sum + (h.total || 0), 0);
+document.getElementById("purchasesTotal").innerHTML = `<td colspan="4" style="text-align: right; font-weight: 600;">Итого:</td><td class="total-cell purchase-amount">${total > 0 ? "₽" + total.toFixed(2) : "₽0.00"}</td><td></td>`;
+}
+const consumptionList = document.getElementById("consumptionList");
+if (filteredConsumption.length === 0) {
+consumptionList.innerHTML = '<tr><td colspan="6" style="text-align: center;">Нет данных о расходе</td></tr>';
+document.getElementById("consumptionTotal").innerHTML = "";
+} else {
+consumptionList.innerHTML = filteredConsumption.map(h => `<tr><td>${h.dateFormatted}</td><td>${escapeHtml(h.item)}</td><td style="text-align: center;">${h.quantity}</td><td class="price-cell">${h.price > 0 ? "₽" + h.price.toFixed(2) : "—"}</td><td class="total-cell" style="color: var(--color-warning);">${h.total > 0 ? "₽" + h.total.toFixed(2) : "—"}</td><td>${escapeHtml(h.category)}</td></tr>`).join("");
+const total = filteredConsumption.reduce((sum, h) => sum + (h.total || 0), 0);
+document.getElementById("consumptionTotal").innerHTML = `<td colspan="4" style="text-align: right; font-weight: 600;">Итого:</td><td class="total-cell" style="color: var(--color-warning);">${total > 0 ? "₽" + total.toFixed(2) : "₽0.00"}</td><td></td>`;
+}
+let filteredAll = [...history];
+if (selectedMonth !== "all" && selectedYear !== "all") {
+const month = parseInt(selectedMonth), year = parseInt(selectedYear);
+filteredAll = filteredAll.filter(h => { const date = new Date(h.date); return date.getMonth() === month && date.getFullYear() === year; });
+} else if (selectedYear !== "all") {
+const year = parseInt(selectedYear);
+filteredAll = filteredAll.filter(h => new Date(h.date).getFullYear() === year);
+}
+if (historySort.column) {
+filteredAll.sort((a, b) => {
+let aVal = a[historySort.column], bVal = b[historySort.column];
+if (historySort.column === "date") { aVal = new Date(a.date); bVal = new Date(b.date); }
+if (typeof aVal === "string") { aVal = aVal.toLowerCase(); bVal = bVal.toLowerCase(); }
+if (aVal < bVal) return -1 * historySort.direction;
+if (aVal > bVal) return 1 * historySort.direction;
+return 0;
+});
+}
+const historyList = document.getElementById("historyList");
+if (filteredAll.length === 0) {
+historyList.innerHTML = '<tr><td colspan="6" style="text-align: center;">Нет данных</td></tr>';
+} else {
+historyList.innerHTML = filteredAll.map(h => {
+let operationClass = "", priceDisplay = h.price > 0 ? "₽" + h.price.toFixed(2) : "—";
+if (h.operation === "Расход") operationClass = 'style="color: var(--color-warning);"';
+else if (h.operation.includes("Пополнение") || h.operation.includes("Новый товар") || h.operation.includes("Ручное")) operationClass = 'style="color: var(--color-success);"';
+return `<tr><td>${h.dateFormatted}</td><td>${escapeHtml(h.item)}</td><td ${operationClass}>${h.operation}</td><td style="text-align: center;">${h.quantity}</td><td class="price-cell">${priceDisplay}</td><td>${escapeHtml(h.category)}</td></tr>`;
+}).join("");
+}
+}
+function sortMonthlyHistory(column) {
+if (monthlyHistorySort.column === column) monthlyHistorySort.direction *= -1;
+else { monthlyHistorySort.column = column; monthlyHistorySort.direction = 1; }
+renderMonthlyHistory();
+}
+function sortHistory(column) {
+if (historySort.column === column) historySort.direction *= -1;
+else { historySort.column = column; historySort.direction = 1; }
+renderMonthlyHistory();
+}
+function switchHistoryTab(tabName, event) {
+currentHistoryTab = tabName;
+document.querySelectorAll(".history-tab").forEach(tab => tab.classList.remove("active"));
+event.target.classList.add("active");
+document.querySelectorAll(".history-content").forEach(c => c.classList.remove("active"));
+document.getElementById(tabName + "History").classList.add("active");
+}
+function clearHistory() {
+if (confirm("Очистить всю историю?")) {
+history = [];
+saveToStorage();
+renderHistorySummary();
+renderMonthlyHistory();
+alert("История очищена");
+}
+}
+function createHistoryBackup() {
+const backupData = { history, created: new Date().toISOString(), totalOperations: history.length };
+const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = `history_backup_${new Date().toISOString().split("T")[0]}.json`;
+link.click();
+alert("Резервная копия истории создана");
+}
+
+// ==================== РЕЗЕРВНОЕ КОПИРОВАНИЕ ====================
+function createBackup() {
+const backupData = { inventory, history, orders, categories: categoriesDatabase, created: new Date().toISOString(), version: "1.0.0" };
+const jsonString = JSON.stringify(backupData, null, 2);
+const blob = new Blob([jsonString], { type: "application/json" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+const fileName = `backup_${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+link.download = fileName;
+link.click();
+const backupInfo = { id: Date.now(), fileName, date: new Date().toISOString(), size: (jsonString.length / 1024).toFixed(2) + " KB" };
+backupMetadata.unshift(backupInfo);
+saveBackupMetadata();
+alert("Резервная копия создана и добавлена в список");
+}
+function restoreBackupFromFile() {
+const input = document.createElement("input");
+input.type = "file";
+input.accept = ".json";
+input.onchange = function(e) {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(ev) {
+try {
+const data = JSON.parse(ev.target.result);
+if (confirm("Восстановить данные из файла? Текущие данные будут заменены.")) {
+inventory = data.inventory || [];
+history = data.history || [];
+orders = data.orders || [];
+categoriesDatabase = data.categories || {};
+saveToStorage();
+saveCategoriesToStorage();
+initFuseInventory();
+initFuseCategories();
+filterInventory();
+filterCategories();
+renderActiveOrders();
+renderHistorySummary();
+renderMonthlyHistory();
+alert("Данные восстановлены");
+}
+} catch { alert("Ошибка чтения файла"); }
+};
+reader.readAsText(file);
+};
+input.click();
+}
+function renderBackupList() {
+const container = document.getElementById("backupListContainer");
+if (!container) return;
+if (backupMetadata.length === 0) {
+container.innerHTML = '<div class="empty-state"><div style="font-size: 64px; margin-bottom: var(--space-16);">📂</div><p>Нет созданных резервных копий</p></div>';
+return;
+}
+let html = '<div class="backup-table-wrapper"><table class="backup-table"><thead><tr><th>Дата создания</th><th>Имя файла</th><th>Размер</th><th>Действия</th></tr></thead><tbody>';
+backupMetadata.forEach(backup => {
+const dateObj = new Date(backup.date);
+const dateStr = dateObj.toLocaleString("ru-RU");
+html += `<tr><td>${dateStr}</td><td>${escapeHtml(backup.fileName)}</td><td>${backup.size}</td><td><button class="btn-restore-small" onclick="restoreFromList(${backup.id})">🔄 Восстановить</button></td></tr>`;
+});
+html += "</tbody></table></div>";
+container.innerHTML = html;
+}
+function restoreFromList(id) {
+alert("Для восстановления выберите оригинальный файл бэкапа, скачанный ранее.");
+restoreBackupFromFile();
+}
+function clearAllData() {
+if (confirm("Очистить ВСЕ данные?")) {
+inventory = []; history = []; orders = []; categoriesDatabase = {}; backupMetadata = [];
+localStorage.clear();
+initializeDefaultCategories();
+initFuseInventory();
+initFuseCategories();
+filterInventory();
+filterCategories();
+renderActiveOrders();
+renderHistorySummary();
+renderMonthlyHistory();
+renderBackupList();
+alert("Все данные очищены");
+}
+}
+
+// ==================== ДОБАВЛЕНИЕ ТОВАРА ВРУЧНУЮ ====================
+function addManualItem(event) {
+event.preventDefault();
+const name = document.getElementById("manualName").value.trim();
+const article = document.getElementById("manualArticle").value.trim();
+const category = document.getElementById("manualCategory").value;
+const link = document.getElementById("manualLink").value.trim();
+const quantity = parseInt(document.getElementById("manualQuantity").value) || 0;
+const lastPurchase = parseInt(document.getElementById("manualLastPurchase").value) || 0;
+const minLevel = parseInt(document.getElementById("manualMinLevel").value) || 0;
+if (!name || !article || !category) return alert("Заполните обязательные поля");
+const existing = inventory.find(i => i.article.toLowerCase() === article.toLowerCase() && i.category === category);
+if (existing) {
+if (!confirm("Товар с таким артикулом уже существует. Обновить?")) return;
+existing.quantity += quantity;
+existing.lastPurchase = lastPurchase;
+existing.minLevel = minLevel;
+if (link) existing.link = link;
+addHistory("Ручное пополнение", existing.name, quantity, 0, category);
+alert("Товар обновлён");
+} else {
+const newItem = { id: Date.now() + Math.random(), name, article, link, category, quantity, lastPurchase, minLevel, dateAdded: new Date().toLocaleDateString("ru-RU") };
+inventory.push(newItem);
+addHistory("Ручное добавление", newItem.name, quantity, 0, category);
+alert("Товар добавлен");
+}
+saveToStorage();
+filterInventory();
+resetManualForm();
+closeAddItemModal();
+}
+function resetManualForm() {
+document.getElementById("addManualForm").reset();
+document.getElementById("manualQuantity").value = "0";
+document.getElementById("manualLastPurchase").value = "10";
+document.getElementById("manualMinLevel").value = "5";
+document.getElementById("manualCategoryItems").style.display = "none";
+}
+function openAddItemModal(event) {
+saveFocus(event);
+const catSelect = document.getElementById("manualCategory");
+catSelect.innerHTML = '<option value="">Выберите категорию</option>';
+Object.keys(categoriesDatabase).forEach(cat => {
+const opt = document.createElement("option");
+opt.value = cat;
+opt.textContent = cat;
+catSelect.appendChild(opt);
+});
+document.getElementById("manualCategoryItems").style.display = "none";
+document.getElementById("addItemModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("manualName").focus(), 100);
+}
+function closeAddItemModal() { closeAllModals(); }
+function closeModal() { closeAllModals(); }
+function closeAllModals() {
+document.getElementById("addItemModal")?.classList.remove("active");
+document.getElementById("editModal")?.classList.remove("active");
+document.getElementById("addCategoryModal")?.classList.remove("active");
+document.getElementById("createOrderModal")?.classList.remove("active");
+document.getElementById("addSignatureModal")?.classList.remove("active");
+document.getElementById("signatureListModal")?.classList.remove("active");
+document.getElementById("modalBackdrop")?.classList.remove("active");
+document.body.classList.remove("modal-open");
+restoreFocus();
+editingId = null;
+editingCategoryId = null;
+}
+function exportInventoryToExcel() {
+if (inventory.length === 0) return alert("Нет данных");
+let xml = '<?xml version="1.0"?><ss:Workbook xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><ss:Worksheet ss:Name="Инвентарь"><ss:Table><ss:Row>';
+["Товар", "Артикул", "Категория", "Остаток", "Мин. уровень", "Статус"].forEach(h => xml += `<ss:Cell><ss:Data ss:Type="String">${h}</ss:Data></ss:Cell>`);
+xml += "</ss:Row>";
+inventory.forEach(item => {
+const status = getStatusBadge(item.quantity, item.minLevel).text;
+xml += "<ss:Row>";
+xml += `<ss:Cell><ss:Data ss:Type="String">${escapeXml(item.name)}</ss:Data></ss:Cell>`;
+xml += `<ss:Cell><ss:Data ss:Type="String">${escapeXml(item.article)}</ss:Data></ss:Cell>`;
+xml += `<ss:Cell><ss:Data ss:Type="String">${escapeXml(item.category)}</ss:Data></ss:Cell>`;
+xml += `<ss:Cell><ss:Data ss:Type="Number">${item.quantity}</ss:Data></ss:Cell>`;
+xml += `<ss:Cell><ss:Data ss:Type="Number">${item.minLevel}</ss:Data></ss:Cell>`;
+xml += `<ss:Cell><ss:Data ss:Type="String">${escapeXml(status)}</ss:Data></ss:Cell>`;
+xml += "</ss:Row>";
+});
+xml += "</ss:Table></ss:Worksheet></ss:Workbook>";
+const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
+const link = document.createElement("a");
+link.href = URL.createObjectURL(blob);
+link.download = `Инвентарь_${new Date().toLocaleDateString("ru-RU").replace(/\./g, "-")}.xls`;
+link.click();
+}
+function escapeXml(str) {
+if (str === undefined || str === null) return "";
+return String(str).replace(/[&<>"]/g, m => m === "&" ? "&amp;" : m === "<" ? "&lt;" : m === ">" ? "&gt;" : m === '"' ? "&quot;" : m);
+}
+function deleteMultipleItems() {
+const input = prompt("Введите артикулы через запятую:");
+if (!input) return;
+const articles = input.split(",").map(a => a.trim()).filter(a => a);
+let deleted = 0, notFound = [];
+articles.forEach(art => {
+const idx = inventory.findIndex(i => i.article.toLowerCase() === art.toLowerCase());
+if (idx !== -1) {
+const item = inventory[idx];
+inventory.splice(idx, 1);
+addHistory("Массовое удаление", item.name, item.quantity, 0, item.category);
+deleted++;
+} else notFound.push(art);
+});
+if (deleted) {
+saveToStorage();
+filterInventory();
+alert(`Удалено: ${deleted}${notFound.length ? "\nНе найдены: " + notFound.join(", ") : ""}`);
+} else alert("Ничего не удалено");
+}
+
+// ==================== IUL PROCESSOR ====================
+function resetIUL() {
+document.getElementById("iulFileInput").value = "";
+iulSelectedFiles = [];
+iulProcessedResults = [];
+document.getElementById("iulFileListContainer").style.display = "none";
+document.getElementById("iulFileInfo").classList.remove("active");
+document.getElementById("iulResultsSection").classList.remove("active");
+document.getElementById("iulMultiPreviewContainer").innerHTML = "";
+document.getElementById("iulFileName").textContent = "—";
+document.getElementById("iulFileSize").textContent = "—";
+document.getElementById("iulPageCount").textContent = "—";
+document.getElementById("iulUploadDate").textContent = "—";
+document.getElementById("iulProcessBtn").style.display = "none";
+hideIULProgress();
+}
+function formatFileSize(bytes) {
+if (bytes === 0) return "0 Байт";
+const k = 1024;
+const sizes = ["Байт", "КБ", "МБ", "ГБ"];
+const i = Math.floor(Math.log(bytes) / Math.log(k));
+return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+}
+function updateIULProgress(percent, message = null) {
+const rounded = Math.round(percent);
+document.getElementById("iulProgressBar").value = rounded;
+document.getElementById("iulProgressPercent").textContent = `${rounded}%`;
+}
+function showIULProgress() { document.getElementById("iulProgressContainer").style.display = "block"; }
+function hideIULProgress() { document.getElementById("iulProgressContainer").style.display = "none"; }
+const iulUploadArea = document.getElementById("iulUploadArea");
+const iulFileInput = document.getElementById("iulFileInput");
+const iulProcessBtn = document.getElementById("iulProcessBtn");
+const iulFileListContainer = document.getElementById("iulFileListContainer");
+const iulFileListBody = document.getElementById("iulFileListBody");
+iulFileInput.addEventListener("change", handleIULFileSelection);
+iulUploadArea.addEventListener("dragover", (e) => { e.preventDefault(); iulUploadArea.classList.add("active"); });
+iulUploadArea.addEventListener("dragleave", () => iulUploadArea.classList.remove("active"));
+iulUploadArea.addEventListener("drop", (e) => {
+e.preventDefault();
+iulUploadArea.classList.remove("active");
+if (e.dataTransfer.files.length) {
+const pdfFiles = Array.from(e.dataTransfer.files).filter(f => f.type === "application/pdf");
+if (pdfFiles.length === 0) { alert("Перетащите PDF-файлы!"); return; }
+addIULFiles(pdfFiles);
+}
+});
+iulProcessBtn.addEventListener("click", startIULProcessing);
+document.getElementById("iulPdfQuality")?.addEventListener("change", async () => {
+if (iulSelectedFiles.length === 0 || iulProcessedResults.length === 0) return;
+showIULProgress();
+document.getElementById("iulProgressPercent").textContent = "Обновление качества...";
+document.getElementById("iulProgressBar").value = 0;
+const newResults = [];
+for (let i = 0; i < iulSelectedFiles.length; i++) {
+const file = iulSelectedFiles[i];
+const oldResult = iulProcessedResults[i];
+const newResult = await processIULSingleFile(file, oldResult?.overrideDatePerFile);
+newResults.push(newResult || oldResult);
+updateIULProgress((i + 1) / iulSelectedFiles.length * 100);
+}
+iulProcessedResults = newResults;
+renderIULMultiPreview();
+setTimeout(hideIULProgress, 300);
+});
+function handleIULFileSelection() {
+const newFiles = Array.from(iulFileInput.files).filter(f => f.type === "application/pdf");
+if (newFiles.length === 0) return;
+addIULFiles(newFiles);
+iulFileInput.value = "";
+}
+function addIULFiles(newFiles) {
+if (iulSelectedFiles.length + newFiles.length > 3) {
+alert("Можно загрузить не более 3 PDF-файлов.");
+newFiles = newFiles.slice(0, 3 - iulSelectedFiles.length);
+}
+const existingNames = new Set(iulSelectedFiles.map(f => f.name));
+newFiles = newFiles.filter(f => !existingNames.has(f.name));
+iulSelectedFiles = iulSelectedFiles.concat(newFiles);
+updateIULFileListDisplay();
+}
+function updateIULFileListDisplay() {
+if (iulSelectedFiles.length === 0) {
+iulProcessBtn.style.display = "none";
+iulFileListContainer.style.display = "none";
+return;
+}
+iulProcessBtn.style.display = "flex";
+iulFileListContainer.style.display = "block";
+iulFileListBody.innerHTML = "";
+iulSelectedFiles.forEach(file => {
+const row = document.createElement("tr");
+row.innerHTML = `<td>${file.name}</td><td style="text-align: right;">${formatFileSize(file.size)}</td>`;
+iulFileListBody.appendChild(row);
+});
+document.getElementById("iulFileName").textContent = iulSelectedFiles.length === 1 ? iulSelectedFiles[0].name : `Выбрано файлов: ${iulSelectedFiles.length}`;
+document.getElementById("iulFileSize").textContent = formatFileSize(iulSelectedFiles.reduce((sum, f) => sum + f.size, 0));
+document.getElementById("iulUploadDate").textContent = new Date().toLocaleDateString("ru-RU");
+document.getElementById("iulPageCount").textContent = "—";
+document.getElementById("iulFileInfo").classList.add("active");
+}
+async function processIULSingleFile(file, overrideDateStr = null) {
+return new Promise((resolve) => {
+const fileReader = new FileReader();
+fileReader.onload = async () => {
+try {
+const typedarray = new Uint8Array(fileReader.result);
+const pdf = await pdfjsLib.getDocument(typedarray).promise;
+const totalPages = pdf.numPages;
+let formattedDate;
+if (overrideDateStr) {
+formattedDate = overrideDateStr;
+} else {
+const selectedDate = new Date();
+formattedDate = selectedDate.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+const signaturePositions = [];
+let detectedIulTitle = null;
+for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+const page = await pdf.getPage(pageNum);
+const textContent = await page.getTextContent({ normalizeWhitespace: true });
+const items = textContent.items.map(item => ({ str: item.str.trim(), x: item.transform[4], y: item.transform[5], width: item.width || 50, height: item.height || 15 }));
+const signatureHeader = items.find(i => i.str === "Подпись");
+const dateHeader = items.find(i => i.str === "Дата подписания");
+if (!signatureHeader) continue;
+const signatureColumnCenterX = signatureHeader.x + signatureHeader.width / 2;
+const dateColumnCenterX = dateHeader ? dateHeader.x + dateHeader.width / 2 : null;
+items.forEach(item => {
+const upper = item.str.toUpperCase();
+if (upper in iulSignatureDatabase) {
+signaturePositions.push({ surname: upper, x: signatureColumnCenterX, y: item.y + 5, dateX: dateColumnCenterX, pageNum, overrideDate: formattedDate });
+}
+});
+const fullText = items.map(i => i.str).join(" ");
+const iulPattern = /\b\d{3}-\d{4}-[А-ЯЁ]+-\d+-[А-ЯЁ]-\d\.\d-[А-ЯЁ0-9.]+(?:\s+Часть\s+\d+)?(?:\s+УЛ)?\b/i;
+const match = fullText.match(iulPattern);
+if (match && !detectedIulTitle) {
+detectedIulTitle = match[0].replace(/\s+/g, " ").trim();
+}
+}
+const canvases = [];
+const scale = parseFloat(document.getElementById("iulPdfQuality")?.value) || 2.0;
+for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+const page = await pdf.getPage(pageNum);
+const viewport = page.getViewport({ scale });
+const canvas = document.createElement("canvas");
+canvas.width = viewport.width;
+canvas.height = viewport.height;
+canvas.className = "iul-canvas";
+const context = canvas.getContext("2d");
+await page.render({ canvasContext: context, viewport }).promise;
+const pageSignatures = signaturePositions.filter(p => p.pageNum === pageNum);
+if (pageSignatures.length === 0) {
+canvases.push(canvas);
+continue;
+}
+const vp = page.getViewport({ scale: 1 });
+const scaleX = canvas.width / vp.width;
+const scaleY = canvas.height / vp.height;
+pageSignatures.forEach(pos => {
+const img = new Image();
+img.src = iulSignatureDatabase[pos.surname];
+img.onload = () => {
+const baseWidth = 120, baseHeight = 50;
+const width = baseWidth * (scale / 2.0);
+const height = baseHeight * (scale / 2.0);
+const x = pos.x * scaleX - width / 2;
+const y = canvas.height - pos.y * scaleY - height / 2;
+context.drawImage(img, x, y, width, height);
+};
+});
+pageSignatures.forEach(pos => {
+if (pos.dateX !== null) {
+const fontSize = Math.floor(14 * scale);
+context.font = `${fontSize}px "Times New Roman", serif`;
+context.fillStyle = "#000";
+const textWidth = context.measureText(pos.overrideDate).width;
+const x = pos.dateX * scaleX - textWidth / 2;
+const y = canvas.height - pos.y * scaleY + fontSize / 2 - 4;
+context.fillText(pos.overrideDate, x, y);
+}
+});
+canvases.push(canvas);
+}
+resolve({ file, canvases, signaturePositions, detectedIulTitle, overrideDatePerFile: formattedDate });
+} catch (err) {
+console.error("Ошибка обработки файла:", err);
+alert(`❌ Ошибка: ${file.name}`);
+resolve(null);
+}
+};
+fileReader.readAsArrayBuffer(file);
+});
+}
+async function startIULProcessing() {
+if (iulSelectedFiles.length === 0) return;
+iulProcessedResults = [];
+document.getElementById("iulMultiPreviewContainer").innerHTML = "";
+iulProcessBtn.disabled = true;
+iulProcessBtn.classList.add("processing");
+showIULProgress();
+for (let i = 0; i < iulSelectedFiles.length; i++) {
+updateIULProgress((i / iulSelectedFiles.length) * 80, `Обработка: ${iulSelectedFiles[i].name}`);
+const result = await processIULSingleFile(iulSelectedFiles[i]);
+if (result) iulProcessedResults.push(result);
+}
+updateIULProgress(90, "Отображение результатов...");
+renderIULMultiPreview();
+updateIULProgress(100, "Готово!");
+setTimeout(hideIULProgress, 500);
+iulProcessBtn.disabled = false;
+iulProcessBtn.classList.remove("processing");
+document.getElementById("iulResultsSection").classList.add("active");
+}
+function renderIULMultiPreview() {
+const container = document.getElementById("iulMultiPreviewContainer");
+if (!container) return;
+container.innerHTML = "";
+if (iulProcessedResults.length === 0) return;
+iulProcessedResults.forEach((result) => {
+const { file, canvases, detectedIulTitle } = result;
+const safeTitle = (detectedIulTitle || file.name.replace(/\.[^/.]+$/, "")).replace(/[<>:"/\\|?*\x00-\x1F]/g, "_");
+const block = document.createElement("div");
+block.className = "iul-preview-block";
+const header = document.createElement("div");
+header.className = "iul-preview-header";
+header.innerHTML = `<strong>${file.name}</strong> <span class="toggle-icon">▼</span>`;
+const content = document.createElement("div");
+content.className = "iul-preview-content";
+canvases.forEach(canvas => {
+const wrapper = document.createElement("div");
+wrapper.style.textAlign = "center";
+wrapper.style.margin = "10px 0";
+canvas.style.maxWidth = "100%";
+canvas.style.borderRadius = "8px";
+canvas.style.boxShadow = "var(--shadow-md)";
+wrapper.appendChild(canvas);
+content.appendChild(wrapper);
+});
+const dateControl = document.createElement("div");
+dateControl.className = "iul-date-control";
+const dateLabel = document.createElement("label");
+dateLabel.textContent = "Дата:";
+const dateInput = document.createElement("input");
+dateInput.type = "date";
+dateInput.className = "iul-date-input";
+const [day, month, year] = result.overrideDatePerFile.split('.');
+dateInput.value = `${year}-${month}-${day}`;
+const resetBtn = document.createElement("button");
+resetBtn.textContent = "↻";
+resetBtn.className = "iul-reset-date-btn";
+dateControl.appendChild(dateLabel);
+dateControl.appendChild(dateInput);
+dateControl.appendChild(resetBtn);
+dateInput.addEventListener("change", async () => {
+if (!dateInput.value) return;
+const newDate = new Date(dateInput.value);
+const newDateStr = newDate.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+content.innerHTML = `<p style="text-align:center; color:var(--color-iul);">Обновление даты...</p>`;
+const newResult = await processIULSingleFile(file, newDateStr);
+if (newResult) { Object.assign(result, newResult); renderIULMultiPreview(); }
+});
+resetBtn.addEventListener("click", async () => {
+const today = new Date().toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
+const [d, m, y] = today.split('.');
+dateInput.value = `${y}-${m}-${d}`;
+content.innerHTML = `<p style="text-align:center; color:var(--color-iul);">Обновление даты...</p>`;
+const newResult = await processIULSingleFile(file, today);
+if (newResult) { Object.assign(result, newResult); renderIULMultiPreview(); }
+});
+content.appendChild(dateControl);
+const downloadBtn = document.createElement("button");
+downloadBtn.className = "btn-primary";
+downloadBtn.textContent = "Скачать PDF";
+downloadBtn.style.marginTop = "var(--space-12)";
+downloadBtn.onclick = () => downloadIULResultAsPdf(result, safeTitle);
+content.appendChild(downloadBtn);
+block.appendChild(header);
+block.appendChild(content);
+container.appendChild(block);
+header.onclick = () => {
+const isCollapsed = content.style.display === "none";
+content.style.display = isCollapsed ? "block" : "none";
+header.querySelector(".toggle-icon").textContent = isCollapsed ? "▼" : "▲";
+};
+});
+container.style.display = "block";
+}
+function downloadIULResultAsPdf(result, safeTitle) {
+const { canvases } = result;
+const firstCanvas = canvases[0];
+const pdfWidth = (firstCanvas.width * 25.4) / 96;
+const pdfHeight = (firstCanvas.height * 25.4) / 96;
+const pdf = new jsPDF({ orientation: pdfWidth > pdfHeight ? "landscape" : "portrait", unit: "mm", format: [pdfWidth, pdfHeight] });
+pdf.addImage(firstCanvas.toDataURL("image/png"), "PNG", 0, 0, pdfWidth, pdfHeight);
+for (let i = 1; i < canvases.length; i++) {
+const canvas = canvases[i];
+const w = (canvas.width * 25.4) / 96;
+const h = (canvas.height * 25.4) / 96;
+pdf.addPage(w > h ? [h, w] : [w, h]);
+pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, w, h);
+}
+pdf.save(`${safeTitle}_подписан.pdf`);
+}
+
+// ==================== SIGNATURE MANAGEMENT ====================
+function openSignatureListModal() {
+renderSignaturesList();
+document.getElementById("signatureListModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+}
+function closeSignatureListModal() {
+document.getElementById("signatureListModal").classList.remove("active");
+document.getElementById("modalBackdrop").classList.remove("active");
+document.body.classList.remove("modal-open");
+}
+function openAddSignatureModal() {
+document.getElementById("addSignatureModal").classList.add("active");
+document.getElementById("modalBackdrop").classList.add("active");
+document.body.classList.add("modal-open");
+setTimeout(() => document.getElementById("surnameInput").focus(), 100);
+}
+function closeAddSignatureModal() {
+document.getElementById("addSignatureModal").classList.remove("active");
+document.getElementById("modalBackdrop").classList.remove("active");
+document.body.classList.remove("modal-open");
+document.getElementById("surnameInput").value = "";
+document.getElementById("signatureFileInput").value = "";
+document.getElementById("filePreview").innerHTML = "";
+}
+function exportSignatures() {
+const customSignatures = JSON.parse(localStorage.getItem("customSignatures") || "{}");
+if (Object.keys(customSignatures).length === 0) { alert("Нет пользовательских подписей для экспорта."); return; }
+const dataStr = JSON.stringify(customSignatures, null, 2);
+const blob = new Blob([dataStr], { type: "application/json;charset=utf-8" });
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = "мои_подписи_ИУЛ.json";
+document.body.appendChild(a);
+a.click();
+document.body.removeChild(a);
+URL.revokeObjectURL(url);
+}
+function importSignatures() {
+const input = document.createElement("input");
+input.type = "file";
+input.accept = ".json";
+input.onchange = (e) => {
+const file = e.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = (ev) => {
+try {
+const imported = JSON.parse(ev.target.result);
+if (typeof imported !== "object" || imported === null) throw new Error("Неверный формат");
+localStorage.setItem("customSignatures", JSON.stringify(imported));
+iulSignatureDatabase = { ...iulSignatureDatabase, ...imported };
+alert(`✅ Импортировано ${Object.keys(imported).length} подписей!`);
+renderSignaturesList();
+} catch (err) { console.error(err); alert("❌ Ошибка: неверный файл или повреждённые данные."); }
+};
+reader.readAsText(file);
+};
+input.click();
+}
+function deleteSignature(surname) {
+if (!confirm(`Вы уверены, что хотите удалить подпись для ${surname}?`)) return;
+const currentCustom = JSON.parse(localStorage.getItem("customSignatures") || "{}");
+delete currentCustom[surname];
+localStorage.setItem("customSignatures", JSON.stringify(currentCustom));
+delete iulSignatureDatabase[surname];
+renderSignaturesList();
+alert(`🗑️ Подпись для ${surname} удалена.`);
+}
+function deleteSelectedSignatures() {
+const checkboxes = document.querySelectorAll('#signaturesListContainer input[type="checkbox"]:checked');
+const surnames = Array.from(checkboxes).map(cb => cb.dataset.surname);
+if (surnames.length === 0) return;
+if (!confirm(`Вы уверены, что хотите удалить ${surnames.length} подписей?`)) return;
+const custom = JSON.parse(localStorage.getItem("customSignatures") || "{}");
+surnames.forEach(s => { delete custom[s]; delete iulSignatureDatabase[s]; });
+localStorage.setItem("customSignatures", JSON.stringify(custom));
+renderSignaturesList();
+alert(`✅ Удалено ${surnames.length} подписей.`);
+}
+function renderSignaturesList() {
+const container = document.getElementById("signaturesListContainer");
+const countEl = document.getElementById("signaturesCount");
+const deleteBtn = document.getElementById("deleteSelectedSignaturesBtn");
+if (!container || !countEl) return;
+const searchTerm = document.getElementById("signatureSearch")?.value.trim().toUpperCase() || "";
+const allSurnames = Object.keys(iulSignatureDatabase).sort();
+const filtered = searchTerm ? allSurnames.filter(s => s.includes(searchTerm)) : allSurnames;
+countEl.textContent = filtered.length;
+if (filtered.length === 0) {
+container.innerHTML = searchTerm ? `<p style='color:var(--color-text-muted); text-align:center;'>Нет совпадений для "${searchTerm}"</p>` : `<p style='color:var(--color-text-muted); text-align:center;'>Нет подписей</p>`;
+if (deleteBtn) deleteBtn.disabled = true;
+return;
+}
+container.innerHTML = filtered.map(surname => `
+<div class="signature-list-item">
+<input type="checkbox" data-surname="${surname}" onchange="updateDeleteBtnState()">
+<img src="${iulSignatureDatabase[surname]}" alt="Подпись ${surname}" onerror="this.style.display='none';">
+<div class="surname">${surname}</div>
+<button class="delete-signature-btn" onclick="deleteSignature('${surname}')">×</button>
+</div>
+`).join('');
+if (deleteBtn) deleteBtn.disabled = true;
+}
+function updateDeleteBtnState() {
+const checkedCount = document.querySelectorAll('#signaturesListContainer input[type="checkbox"]:checked').length;
+document.getElementById("deleteSelectedSignaturesBtn").disabled = checkedCount === 0;
+}
+function saveSignature() {
+const surnameInput = document.getElementById("surnameInput");
+const fileInput = document.getElementById("signatureFileInput");
+const filePreview = document.getElementById("filePreview");
+const surname = surnameInput.value.trim().toUpperCase();
+const file = fileInput.files[0];
+if (!surname) return alert("Введите фамилию");
+if (!/^[А-ЯЁ\s\-]+$/.test(surname)) return alert("Только кириллица, заглавные буквы");
+if (!file) return alert("Выберите изображение");
+if (!file.type.match("image/(png|jpeg|jpg)")) return alert("Поддерживаются только PNG и JPG");
+const reader = new FileReader();
+reader.onload = (ev) => {
+const dataUrl = ev.target.result;
+const currentCustom = JSON.parse(localStorage.getItem("customSignatures") || "{}");
+currentCustom[surname] = dataUrl;
+localStorage.setItem("customSignatures", JSON.stringify(currentCustom));
+iulSignatureDatabase[surname] = dataUrl;
+surnameInput.value = "";
+fileInput.value = "";
+filePreview.innerHTML = "";
+alert(`✅ Подпись для ${surname} сохранена!`);
+closeAddSignatureModal();
+renderSignaturesList();
+};
+reader.readAsDataURL(file);
+}
+document.getElementById("signatureFileInput")?.addEventListener("change", (e) => {
+const preview = document.getElementById("filePreview");
+preview.innerHTML = "";
+const file = e.target.files[0];
+if (file && file.type.startsWith("image/")) {
+const reader = new FileReader();
+reader.onload = (ev) => {
+const img = document.createElement("img");
+img.src = ev.target.result;
+img.className = "signature-preview-img";
+preview.appendChild(img);
+};
+reader.readAsDataURL(file);
+}
+});
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener("DOMContentLoaded", function() {
+// Landing page is shown by default
+});
+
+// Глобальные функции
+window.selectModule = selectModule;
+window.goBackToLanding = goBackToLanding;
+window.switchTab = switchTab;
+window.openAddItemModal = openAddItemModal;
+window.closeAddItemModal = closeAddItemModal;
+window.addManualItem = addManualItem;
+window.resetManualForm = resetManualForm;
+window.onManualCategoryChange = onManualCategoryChange;
+window.fillFromCategoryProduct = fillFromCategoryProduct;
+window.openProductLinkFromTable = openProductLinkFromTable;
+window.updateQuantity = updateQuantity;
+window.openEdit = openEdit;
+window.saveEdit = saveEdit;
+window.closeModal = closeModal;
+window.deleteItem = deleteItem;
+window.sortInventory = sortInventory;
+window.exportInventoryToExcel = exportInventoryToExcel;
+window.deleteMultipleItems = deleteMultipleItems;
+window.openAddCategoryModal = openAddCategoryModal;
+window.closeCategoryModal = closeCategoryModal;
+window.addProductField = addProductField;
+window.saveCategory = saveCategory;
+window.editCategory = editCategory;
+window.deleteCategory = deleteCategory;
+window.toggleCategory = toggleCategory;
+window.filterCategories = filterCategories;
+window.selectProductFromCategory = selectProductFromCategory;
+window.openProductLinkFromCategory = openProductLinkFromCategory;
+window.openCreateOrderModal = openCreateOrderModal;
+window.closeCreateOrderModal = closeCreateOrderModal;
+window.onModalOrderCategoryChange = onModalOrderCategoryChange;
+window.selectProductFromModalCategory = selectProductFromModalCategory;
+window.openProductLinkFromModalOrderForm = openProductLinkFromModalOrderForm;
+window.addToOrderFromModal = addToOrderFromModal;
+window.resetModalOrderForm = resetModalOrderForm;
+window.completeOrder = completeOrder;
+window.cancelOrder = cancelOrder;
+window.removeFromOrder = removeFromOrder;
+window.editOrderItem = editOrderItem;
+window.exportOrderToExcel = exportOrderToExcel;
+window.renderActiveOrders = renderActiveOrders;
+window.renderHistorySummary = renderHistorySummary;
+window.renderMonthlyHistory = renderMonthlyHistory;
+window.sortMonthlyHistory = sortMonthlyHistory;
+window.sortHistory = sortHistory;
+window.switchHistoryTab = switchHistoryTab;
+window.clearHistory = clearHistory;
+window.createHistoryBackup = createHistoryBackup;
+window.createBackup = createBackup;
+window.restoreBackupFromFile = restoreBackupFromFile;
+window.restoreFromList = restoreFromList;
+window.clearAllData = clearAllData;
+window.openSignatureListModal = openSignatureListModal;
+window.closeSignatureListModal = closeSignatureListModal;
+window.openAddSignatureModal = openAddSignatureModal;
+window.closeAddSignatureModal = closeAddSignatureModal;
+window.exportSignatures = exportSignatures;
+window.importSignatures = importSignatures;
+window.deleteSignature = deleteSignature;
+window.deleteSelectedSignatures = deleteSelectedSignatures;
+window.saveSignature = saveSignature;
+</script>
+</body>
+</html>
+```
